@@ -1,0 +1,260 @@
+---
+import { type Locale, t } from "../i18n";
+import { fullDate } from "../lib/format";
+import { EMAIL } from "../lib/site";
+import {
+	fetchMentions,
+	type Mention,
+	WEBMENTION_INFO_URL,
+} from "../lib/webmentions";
+import WebmentionForm from "./WebmentionForm.astro";
+
+interface Props {
+	target: string;
+	locale: Locale;
+}
+
+const { target, locale } = Astro.props;
+const mentions = await fetchMentions(target, {
+	token: import.meta.env.WEBMENTION_IO_TOKEN,
+});
+const faceGroups = (
+	[
+		{
+			type: "like",
+			heading: "wm.likes",
+			label: "wm.likesLabel",
+			icon: "heart",
+		},
+		{
+			type: "repost",
+			heading: "wm.reposts",
+			label: "wm.repostsLabel",
+			icon: "arrow-right",
+		},
+	] as const
+)
+	.map((group) => ({
+		...group,
+		items: mentions.filter((m) => m.type === group.type),
+	}))
+	.filter((group) => group.items.length > 0);
+const replies = mentions.filter(
+	(m) => m.type === "reply" || m.type === "mention",
+);
+const verb = (m: Mention) =>
+	t(locale, m.type === "reply" ? "wm.replied" : "wm.mentioned");
+---
+
+<section class="wm" aria-labelledby="wm-h">
+	<div class="head">
+		<h2 id="wm-h" class="hand">{t(locale, "wm.title")}</h2>
+		<a href={WEBMENTION_INFO_URL}>
+			{t(locale, "wm.about")}
+			<gh-icon name="external-link" size="sm"></gh-icon>
+		</a>
+	</div>
+	{mentions.length === 0 ? (
+		<div class="empty-panel">
+			<p>{t(locale, "wm.empty")}</p>
+		</div>
+	) : (
+		<>
+			{faceGroups.length > 0 && (
+				<div class="groups">
+					{faceGroups.map(({ type, items, heading, label, icon }) => (
+						<div class="group">
+							<span class="count">
+								<gh-icon name={icon} size="sm"></gh-icon>
+								{t(locale, heading)}
+								<span class="n">{items.length}</span>
+							</span>
+							<ul class="faces" aria-label={t(locale, label)}>
+								{items.map((m) => (
+									<li class={`p-${type} h-cite`}>
+										<a
+											class="u-author h-card"
+											rel="ugc nofollow"
+											href={m.author.url ?? m.url}
+											title={m.author.name}
+										>
+											<gh-avatar
+												size="md"
+												name={m.author.name}
+												src={m.author.photo}
+											></gh-avatar>
+										</a>
+									</li>
+								))}
+							</ul>
+						</div>
+					))}
+				</div>
+			)}
+			{replies.length > 0 && (
+				<ul class="replies">
+					{replies.map((m) => (
+						<li class="p-comment h-cite">
+							<span aria-hidden="true">
+								<gh-avatar
+									size="md"
+									name={m.author.name}
+									src={m.author.photo}
+								></gh-avatar>
+							</span>
+							<div class="body">
+								<span>
+									<a
+										class="p-author h-card name"
+										rel="ugc nofollow"
+										href={m.author.url ?? m.url}
+									>
+										{m.author.name}
+									</a>{" "}
+									<span class="verb">{verb(m)}</span>
+								</span>
+								{m.text && <p class="p-content">{m.text}</p>}
+								<a class="u-url mono date" rel="ugc nofollow" href={m.url}>
+									{m.published ? (
+										<time
+											class="dt-published"
+											datetime={m.published.toISOString()}
+										>
+											{fullDate(m.published)}
+										</time>
+									) : (
+										new URL(m.url).hostname
+									)}
+								</a>
+							</div>
+						</li>
+					))}
+				</ul>
+			)}
+		</>
+	)}
+	<WebmentionForm
+		class="send"
+		target={target}
+		label={t(locale, "wm.formLabel")}
+		submit={t(locale, "wm.send")}
+		variant="neutral"
+	>
+		<p class="mail">
+			{t(locale, "wm.mailBefore")}<a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+			{t(locale, "wm.mailAfter")}
+		</p>
+	</WebmentionForm>
+</section>
+
+<style>
+.wm {
+	display: flex;
+	flex-direction: column;
+	gap: var(--sys-spacing-lg);
+}
+.head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--sys-spacing-xs);
+}
+h2 {
+	margin: 0;
+	font-size: var(--sys-typography-heading-fontSize);
+	line-height: var(--sys-typography-heading-lineHeight);
+}
+.head a {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--sys-spacing-xs);
+	min-height: var(--tap-target-size);
+	font-size: var(--sys-typography-label-fontSize);
+}
+.send {
+	gap: var(--sys-spacing-sm);
+	padding: var(--sys-spacing-lg);
+	background: var(--sys-color-bg-muted);
+	border-radius: var(--sys-radius-lg);
+}
+.mail {
+	margin: 0;
+	font-size: var(--sys-typography-label-fontSize);
+	color: var(--sys-color-text-secondary);
+}
+.groups {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sys-spacing-xl);
+}
+.group {
+	display: flex;
+	flex-direction: column;
+	gap: var(--sys-spacing-xs);
+}
+.count {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--sys-spacing-xs);
+	font-weight: var(--sys-typography-heading-fontWeight);
+}
+.n {
+	font-weight: var(--sys-typography-body-fontWeight);
+	color: var(--sys-color-text-secondary);
+}
+.faces {
+	display: flex;
+	flex-wrap: wrap;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.faces li + li {
+	margin-inline-start: calc(var(--sys-spacing-xs) * -1);
+}
+.faces a {
+	display: inline-flex;
+}
+.replies {
+	display: flex;
+	flex-direction: column;
+	gap: var(--sys-spacing-md);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.replies li {
+	display: flex;
+	gap: var(--sys-spacing-md);
+	align-items: flex-start;
+	padding: var(--sys-spacing-md) var(--sys-spacing-lg);
+	background: var(--sys-color-bg-surface);
+	border: var(--sys-border-width-thick) solid var(--sys-color-border-default);
+	border-radius: var(--sys-radius-lg);
+}
+gh-avatar {
+	flex: none;
+}
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--sys-spacing-xs);
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.name {
+	font-weight: var(--sys-typography-heading-fontWeight);
+}
+.verb {
+	color: var(--sys-color-text-secondary);
+}
+.body p {
+	margin: 0;
+	color: var(--sys-color-text-secondary);
+}
+.date {
+	font-size: var(--sys-typography-caption-fontSize);
+	color: var(--sys-color-text-secondary);
+}
+</style>
