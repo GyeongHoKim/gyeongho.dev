@@ -1,0 +1,175 @@
+:root {
+	color-scheme: light;
+	--container-width: 1120px;
+	--container-width-narrow: 880px;
+	--tap-target-size: 44px;
+}
+
+body {
+	margin: 0;
+	min-height: 100vh;
+	color: var(--sys-color-text-primary);
+	font-family: var(--sys-typography-body-fontFamily);
+	font-size: var(--sys-typography-body-fontSize);
+	line-height: var(--sys-typography-body-lineHeight);
+	word-break: keep-all;
+	overflow-wrap: break-word;
+	background-color: var(--sys-color-bg-canvas);
+	background-image: radial-gradient(
+		var(--sys-color-border-subtle) 1.2px,
+		transparent 1.2px
+	);
+	background-size: 24px 24px;
+}
+
+a {
+	color: var(--sys-color-text-link);
+}
+/* GHDS has no hover token for link text, so this uses the pressed primary colour. */
+a:hover {
+	color: var(--sys-color-bg-primary-active);
+}
+
+.hand {
+	font-family: var(--sys-typography-heading-fontFamily);
+}
+.mono {
+	font-family: var(--sys-typography-code-fontFamily);
+}
+.container {
+	max-width: var(--container-width);
+	margin: 0 auto;
+	padding-inline: var(--sys-spacing-lg);
+}
+.container-narrow {
+	max-width: var(--container-width-narrow);
+	margin: 0 auto;
+	padding-inline: var(--sys-spacing-lg);
+}
+
+@media print {
+	body {
+		background: var(--sys-color-bg-surface);
+	}
+	.no-print {
+		display: none !important;
+	}
+}
+
+/* The header nav and the mobile menu button swap at the same width. */
+.desk-nav {
+	display: flex;
+}
+.menu-fab {
+	display: none;
+}
+@media (max-width: 760px) {
+	.desk-nav {
+		display: none;
+	}
+	.menu-fab {
+		display: inline-flex;
+	}
+	/* Leaves room for the fixed mobile menu button. */
+	.page {
+		padding-bottom: calc(var(--sys-spacing-3xl) + var(--sys-spacing-lg));
+	}
+}
+
+.page-title,
+.section-title {
+	margin: 0;
+	font-family: var(--sys-typography-heading-fontFamily);
+	line-height: var(--sys-typography-heading-lineHeight);
+}
+.page-title {
+	font-size: calc(var(--sys-typography-heading-fontSize) * 1.3);
+}
+.section-title {
+	font-size: var(--sys-typography-heading-fontSize);
+}
+.lead {
+	margin: 0;
+	font-size: calc(var(--sys-typography-body-fontSize) * 1.125);
+	color: var(--sys-color-text-secondary);
+}
+.eyebrow {
+	font-family: var(--sys-typography-code-fontFamily);
+	font-size: var(--sys-typography-label-fontSize);
+	color: var(--sys-color-text-secondary);
+}
+.muted {
+	color: var(--sys-color-text-secondary);
+}
+.tap {
+	min-height: var(--tap-target-size);
+	display: inline-flex;
+	align-items: center;
+	gap: var(--sys-spacing-xs);
+}
+.more-link {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--sys-spacing-xs);
+	min-height: var(--tap-target-size);
+	font-weight: var(--sys-typography-label-fontWeight);
+}
+.empty-row {
+	margin: 0;
+	padding: var(--sys-spacing-lg) 0;
+	border-bottom: var(--sys-border-width-default) dashed
+		var(--sys-color-border-default);
+	color: var(--sys-color-text-secondary);
+}
+.empty-panel {
+	padding: var(--sys-spacing-lg);
+	background: var(--sys-color-bg-muted);
+	border-radius: var(--sys-radius-lg);
+}
+.empty-panel p {
+	margin: 0;
+}
+
+.step-num {
+	flex: none;
+	width: calc(var(--sys-spacing-xl) + var(--sys-spacing-sm));
+	height: calc(var(--sys-spacing-xl) + var(--sys-spacing-sm));
+	border-radius: var(--sys-radius-pill);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: var(--sys-typography-title-fontSize);
+}
+.step-num-1 {
+	background: var(--sys-color-paper-primary);
+}
+.step-num-2 {
+	background: var(--sys-color-paper-success);
+}
+.step-num-3 {
+	background: var(--sys-color-paper-warning);
+}
+
+/* 88x31 is the fixed pixel size of the web button format. */
+.button88 {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 88px;
+	height: 31px;
+	box-sizing: border-box;
+	border: var(--sys-border-width-default) solid var(--sys-color-text-primary);
+	font-size: 13px;
+	line-height: 1;
+	color: var(--sys-color-text-primary);
+	text-decoration: none;
+	white-space: nowrap;
+	overflow: hidden;
+	background: var(--button88-bg, var(--sys-color-paper-primary));
+	box-shadow: 2px 2px 0 0 var(--sys-color-border-default);
+}
+
+/* Filtering body instead would make fixed elements scroll with the page. */
+html[data-fisheye] body > .page {
+	filter: url(#fisheye);
+}
