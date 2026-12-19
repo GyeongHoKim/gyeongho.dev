@@ -1,0 +1,65 @@
+---
+import { type Locale, t } from "../../i18n";
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const buttons = [
+	["primary", "portfolio.ghds.save"],
+	["neutral", "portfolio.ghds.cancel"],
+	["danger", "portfolio.ghds.delete"],
+] as const;
+const badgeVariants = ["primary", "success", "warning", "info"] as const;
+---
+
+<div class="ghds">
+	<span class="hand title">{t(locale, "portfolio.ghds.title")}</span>
+	<div class="row">
+		{buttons.map(([variant, key]) => (
+			<gh-button variant={variant}>{t(locale, key)}</gh-button>
+		))}
+	</div>
+	<div class="row small">
+		{badgeVariants.map((variant) => (
+			<gh-badge variant={variant}>{variant}</gh-badge>
+		))}
+	</div>
+	<gh-card>
+		<p class="card">{t(locale, "portfolio.ghds.card")}</p>
+	</gh-card>
+</div>
+
+<style>
+.ghds {
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: var(--sys-spacing-lg);
+}
+.title {
+	font-size: var(--sys-typography-heading-fontSize);
+}
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sys-spacing-sm);
+}
+.row.small {
+	gap: var(--sys-spacing-xs);
+}
+.card {
+	margin: 0;
+	padding: var(--sys-spacing-md) var(--sys-spacing-lg);
+}
+@media (max-width: 760px) {
+	.ghds {
+		gap: var(--sys-spacing-sm);
+	}
+	.title {
+		font-size: var(--sys-typography-title-fontSize);
+	}
+}
+</style>
