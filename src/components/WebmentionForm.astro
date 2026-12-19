@@ -1,0 +1,39 @@
+---
+import { WEBMENTION_ENDPOINT } from "../lib/webmentions";
+
+interface Props {
+	target: string;
+	label: string;
+	submit: string;
+	variant: "primary" | "neutral";
+	id?: string;
+	class?: string;
+}
+
+const { target, label, submit, variant, id, class: className } = Astro.props;
+---
+
+<form id={id} class={className} method="post" action={WEBMENTION_ENDPOINT}>
+	<gh-input
+		name="source"
+		type="url"
+		required
+		placeholder="https://"
+		label={label}
+	></gh-input>
+	<input type="hidden" name="target" value={target}>
+	<gh-button type="submit" variant={variant}>{submit}</gh-button>
+	<slot />
+</form>
+
+<style>
+form {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--sys-spacing-md);
+}
+gh-input {
+	align-self: stretch;
+}
+</style>
