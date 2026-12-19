@@ -1,34 +1,32 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.3.13/schema.json",
-	"vcs": {
-		"enabled": true,
-		"clientKind": "git",
-		"useIgnoreFile": true
-	},
+	"$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
+	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
 	"files": {
-		"ignoreUnknown": false
+		"includes": [
+			"**",
+			"!docs/design",
+			"!videos",
+			"!.claude",
+			"!.serena",
+			"!skills-lock.json",
+			"!mise.lock",
+			"!pnpm-lock.yaml"
+		]
 	},
-	"formatter": {
-		"enabled": true,
-		"indentStyle": "tab"
+	"html": {
+		"experimentalFullSupportEnabled": true,
+		"formatter": { "enabled": true }
 	},
-	"linter": {
-		"enabled": true,
-		"rules": {
-			"recommended": true
-		}
-	},
-	"javascript": {
-		"formatter": {
-			"quoteStyle": "double"
-		}
-	},
-	"assist": {
-		"enabled": true,
-		"actions": {
-			"source": {
-				"organizeImports": "on"
+	"markdown": { "parser": { "frontmatter": true } },
+	"formatter": { "indentStyle": "tab" },
+	"javascript": { "formatter": { "quoteStyle": "double" } },
+	"linter": { "enabled": true, "rules": { "preset": "recommended" } },
+	"overrides": [
+		{
+			"includes": ["src/components/FisheyeDemo.astro"],
+			"linter": {
+				"rules": { "a11y": { "useAriaPropsSupportedByRole": "off" } }
 			}
 		}
-	}
+	]
 }
