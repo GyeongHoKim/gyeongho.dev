@@ -1,0 +1,519 @@
+[
+	{
+		"name": {
+			"ko": "미디어 서버",
+			"en": "Media server"
+		},
+		"description": {
+			"ko": "RTSP나 자사 프로토콜로 들어오는 영상 관제 시스템의 영상을 브라우저가 재생할 수 있는 프로토콜과 코덱으로 바꾸는 Go 서버. 국내 물류센터 2곳, 건설회사 3곳, 경기도 지자체와 부산 관공서, 터키 산림청 산하 각 타워, 미국 Transit Agency 8곳에서 제 서버가 돌아가고 있습니다.",
+			"en": "A Go server that takes video from surveillance systems, arriving over RTSP or a proprietary protocol, and converts it into protocols and codecs a browser can play. My server runs at 2 logistics centers and 3 construction companies in Korea, a Gyeonggi-do local government and a Busan public office, the towers run by the Turkish Forestry Directorate, and 8 transit agencies in the US."
+		},
+		"tags": {
+			"ko": ["Go", "HLS · DASH · WebRTC", "DRM"],
+			"en": ["Go", "HLS · DASH · WebRTC", "DRM"]
+		},
+		"links": [
+			{
+				"label": {
+					"ko": "Portfolio에서 보기",
+					"en": "See it in Portfolio"
+				},
+				"href": "/portfolio/"
+			}
+		],
+		"chapter": "company",
+		"detail": {
+			"ko": "RTSP나 자사 프로토콜로 들어오는 영상 관제 시스템의 영상을 브라우저가 재생할 수 있는 프로토콜과 코덱으로 바꾸는 Go 서버입니다. 국내 물류센터 2곳, 건설회사 3곳, 경기도 지자체와 부산 관공서, 터키 산림청 산하 각 타워, 미국 Transit Agency 8곳에서 돌아가고 있습니다.",
+			"en": "A Go server that takes video from surveillance systems, arriving over RTSP or a proprietary protocol, and converts it into protocols and codecs a browser can play. It runs at 2 logistics centers and 3 construction companies in Korea, a Gyeonggi-do local government and a Busan public office, the towers run by the Turkish Forestry Directorate, and 8 transit agencies in the US."
+		},
+		"did": {
+			"ko": [
+				"RTSP/RTP를 RTP over WebSocket, HLS, DASH, WebRTC로 변환. Live, Event, VOD 재생",
+				"브라우저가 못 푸는 코덱을 재생 가능한 코덱으로 바꾸는 트랜스코딩",
+				"ClearKey DRM과 CENC 암호화. mp4ff 기여",
+				"폐쇄망과 Symmetric NAT 환경을 위한 TURN 서버"
+			],
+			"en": [
+				"Converts RTSP/RTP into RTP over WebSocket, HLS, DASH and WebRTC. Live, Event and VOD playback",
+				"Transcoding from codecs the browser cannot decode into ones it can",
+				"ClearKey DRM and CENC encryption. This work led to my mp4ff contribution",
+				"A TURN server for closed networks and symmetric NAT"
+			]
+		},
+		"address": "media-server · Go",
+		"media": {
+			"kind": "video",
+			"src": "media-server.mp4",
+			"poster": "media-server.jpg",
+			"label": {
+				"ko": "미디어 서버 동작 애니메이션. IP 카메라의 RTSP 영상을 Go 미디어 서버가 받아서 트랜스코딩하고 패키징하면, 브라우저가 HLS, DASH, WebRTC로 재생합니다.",
+				"en": "Animation of the media server. The Go media server ingests RTSP video from an IP camera, transcodes and packages it, and a browser plays it over HLS, DASH and WebRTC."
+			}
+		}
+	},
+	{
+		"name": {
+			"ko": "WASM HEVC 디코더",
+			"en": "WASM HEVC decoder"
+		},
+		"description": {
+			"ko": "브라우저가 재생하지 못하는 HEVC 영상을 서버 트랜스코딩 없이 브라우저에서 디코딩합니다. 디코딩 로직은 libavcodec, libavformat으로 짰고 Emscripten으로 빌드했습니다.",
+			"en": "Decodes HEVC video that browsers cannot play right in the browser, with no server-side transcoding. I wrote the decoding logic on top of libavcodec and libavformat and built it with Emscripten."
+		},
+		"tags": {
+			"ko": ["WebAssembly", "libavcodec", "WebGPU"],
+			"en": ["WebAssembly", "libavcodec", "WebGPU"]
+		},
+		"links": [
+			{
+				"label": {
+					"ko": "Portfolio에서 보기",
+					"en": "See it in Portfolio"
+				},
+				"href": "/portfolio/"
+			}
+		],
+		"chapter": "company",
+		"detail": {
+			"ko": "브라우저가 기본으로 재생하지 못하는 HEVC 영상을 서버 변환 없이 브라우저 안에서 디코딩해 재생합니다.",
+			"en": "Plays HEVC video that browsers cannot play by default, decoding it in the browser with no server-side conversion."
+		},
+		"did": {
+			"ko": [
+				"FFmpeg libavcodec으로 디코딩 로직을 직접 짜고 Emscripten으로 빌드한 H.264/H.265 소프트웨어 디코더",
+				"I/O, 디코더, 렌더러를 나눈 RTP over WebSocket 플레이어. H.264/H.265 전 프로파일, FHD 안정 재생",
+				"모니터 주사율에 맞춘 WebGPU 렌더러와 프레임 드롭 로직"
+			],
+			"en": [
+				"An H.264/H.265 software decoder whose decoding logic I wrote on FFmpeg libavcodec and built with Emscripten",
+				"An RTP over WebSocket player split into I/O, decoder and renderer. All H.264/H.265 profiles, stable FHD playback",
+				"A WebGPU renderer synced to the monitor refresh rate, with frame-drop logic"
+			]
+		},
+		"address": "wasm-decoder · HEVC",
+		"media": {
+			"kind": "video",
+			"src": "wasm-hevc-decoder.mp4",
+			"poster": "wasm-hevc-decoder.jpg",
+			"label": {
+				"ko": "WASM HEVC 디코더 동작 애니메이션. 브라우저 기본 video는 HEVC를 재생하지 못하지만, 같은 스트림을 WebAssembly 디코더와 WebGPU 렌더러는 canvas에 재생합니다.",
+				"en": "Animation of the WASM HEVC decoder. The browser's native video cannot play HEVC, while the WebAssembly decoder and WebGPU renderer play the same stream on a canvas."
+			}
+		}
+	},
+	{
+		"name": {
+			"ko": "Fisheye 영상 디와핑",
+			"en": "Fisheye video dewarping"
+		},
+		"description": {
+			"ko": "어안(360°) 카메라 한 대의 영상을 브라우저에서 실시간으로 디와핑해 여러 시점으로 보여 줍니다. Main View를 누르면 ePTZ로 넘어가는 애니메이션이 나오고, 여러 뷰 모드를 오갑니다.",
+			"en": "Straightens video from a single fisheye (360°) camera in real time in the browser and shows it from several viewpoints. Press Main View and it animates into ePTZ, then moves between view modes."
+		},
+		"tags": {
+			"ko": ["WebGPU", "WebAssembly", "TypeScript"],
+			"en": ["WebGPU", "WebAssembly", "TypeScript"]
+		},
+		"links": [],
+		"portfolioOnly": true,
+		"chapter": "company",
+		"did": {
+			"ko": [
+				"WebGPU 기반 디와핑 라이브러리와 영상 처리 파이프라인 개발",
+				"perspective view 4종(ePTZ, Quad, 2P1, Mosaic 3×2), 파노라마 2종, 가상 PTZ",
+				"WebGPU가 없는 브라우저를 위한 WebAssembly 버전"
+			],
+			"en": [
+				"Built the WebGPU dewarping library and the video processing pipeline",
+				"Four perspective views (ePTZ, Quad, 2P1, Mosaic 3×2), two panoramas and a virtual PTZ",
+				"A WebAssembly version for browsers without WebGPU"
+			]
+		},
+		"address": "iNEX Fisheye · WebGPU",
+		"media": {
+			"kind": "video",
+			"src": "fisheye-dewarping.mp4",
+			"poster": "fisheye-dewarping.jpg",
+			"label": {
+				"ko": "Fisheye 디와핑 녹화 영상. 어안 원본이 ePTZ로 바뀌고 여러 뷰 모드를 거쳐 원본으로 돌아옵니다.",
+				"en": "Screen recording of fisheye dewarping. The fisheye original switches to ePTZ, goes through several view modes and returns to the original."
+			}
+		}
+	},
+	{
+		"name": {
+			"ko": "fisheye.js",
+			"en": "fisheye.js"
+		},
+		"description": {
+			"ko": "WebGPU로 어안 렌즈 왜곡을 브라우저에서 디와핑하는 라이브러리. WebCodecs VideoFrame을 받아 e-PTZ, 파노라마, 분할 뷰로 보여 줍니다. 위에서 돌려 본 데모가 이 라이브러리로 돌아갑니다.",
+			"en": "A library that straightens fisheye lens distortion in the browser with WebGPU. It takes WebCodecs VideoFrames and shows them as e-PTZ, panorama or split views. The demo above runs on it."
+		},
+		"tags": {
+			"ko": ["WebGPU", "WebCodecs", "TypeScript"],
+			"en": ["WebGPU", "WebCodecs", "TypeScript"]
+		},
+		"links": [
+			{
+				"label": {
+					"ko": "GitHub",
+					"en": "GitHub"
+				},
+				"href": "https://github.com/GyeongHoKim/fisheye.js"
+			}
+		],
+		"chapter": "oss",
+		"detail": {
+			"ko": "WebGPU로 어안 렌즈 왜곡을 디와핑하는 라이브러리입니다. 스크롤을 내리면 사진이 디와핑되는데, fisheye.js가 실제로 만든 결과입니다.",
+			"en": "A library that straightens fisheye lens distortion with WebGPU. Scroll down and the photo straightens out. That is real fisheye.js output."
+		},
+		"did": {
+			"ko": [
+				"OpenCV 어안 모델(Kannala–Brandt)과 ONVIF 렌즈 정보 지원",
+				"e-PTZ, 파노라마, 분할 뷰 출력"
+			],
+			"en": [
+				"Supports the OpenCV fisheye model (Kannala–Brandt) and ONVIF lens information",
+				"e-PTZ, panorama and split-view output"
+			]
+		},
+		"address": "gyeonghokim.github.io/fisheye.js",
+		"media": {
+			"kind": "custom",
+			"component": "wipe"
+		}
+	},
+	{
+		"name": {
+			"ko": "디자인 시스템 · @ids/*",
+			"en": "Design system · @ids/*"
+		},
+		"description": {
+			"ko": "회사 SI 웹앱들이 공통으로 쓰는 기반입니다. 프론트엔드 코어 라이브러리 8종과 컴포넌트 59개짜리 React 디자인 시스템을 만들었고, Chromatic visual regression test와 CI/CD pipeline도 구축했습니다.",
+			"en": "The common base of the company's SI web apps. I built 8 frontend core libraries and a React design system with 59 components, and set up Chromatic visual regression tests and a CI/CD pipeline."
+		},
+		"tags": {
+			"ko": ["React", "TypeScript", "Design system"],
+			"en": ["React", "TypeScript", "Design system"]
+		},
+		"links": [
+			{
+				"label": {
+					"ko": "Portfolio에서 보기",
+					"en": "See it in Portfolio"
+				},
+				"href": "/portfolio/"
+			}
+		],
+		"chapter": "company",
+		"detail": {
+			"ko": "IDIS 영상 관제 플랫폼 iNEX 위에 고객 맞춤 웹앱을 만드는 SI 프로젝트들의 공통 기반입니다.",
+			"en": "The common base of the SI projects that build customer-specific web apps on top of iNEX, IDIS's video surveillance platform."
+		},
+		"did": {
+			"ko": [
+				"프론트엔드 코어 라이브러리 8종 개발",
+				"Class Variant 기반 React 디자인 시스템(컴포넌트 59개)",
+				"자동 로그인, 인증, API 호출을 감싼 HTTP 클라이언트와 React 래퍼",
+				"신입 개발자가 문서만 읽고 바로 일할 수 있게 문서화"
+			],
+			"en": [
+				"Built 8 frontend core libraries",
+				"A React design system based on class variants (59 components)",
+				"An HTTP client and React wrapper around auto login, authentication and API calls",
+				"Documented so that a new developer can start working from the docs alone"
+			]
+		},
+		"address": "@ids/* · design system",
+		"media": {
+			"kind": "video",
+			"src": "ids-storybook.mp4",
+			"poster": "ids-storybook.jpg",
+			"label": {
+				"ko": "@ids 디자인 시스템 Storybook 녹화 영상. Sidebar, Card, Table, Button, Calendar 같은 컴포넌트 문서를 차례로 넘깁니다.",
+				"en": "Recording of the @ids design system Storybook, flipping through component docs such as Sidebar, Card, Table, Button and Calendar."
+			}
+		}
+	},
+	{
+		"name": {
+			"ko": "DRM · cenc, cbcs",
+			"en": "DRM · cenc, cbcs"
+		},
+		"description": {
+			"ko": "Go MP4 라이브러리 mp4ff에 VP9 Common Encryption 지원을 추가했고 merge됐습니다. 미디어 서버에 DRM과 암호화를 넣다가 하게 된 기여입니다.",
+			"en": "I added VP9 Common Encryption support to mp4ff, a Go MP4 library, and it was merged. I contributed it while building DRM and encryption for the media server."
+		},
+		"tags": {
+			"ko": ["Go", "CENC", "오픈소스 기여"],
+			"en": ["Go", "CENC", "Open source contribution"]
+		},
+		"links": [
+			{
+				"label": {
+					"ko": "GitHub",
+					"en": "GitHub"
+				},
+				"href": "https://github.com/Eyevinn/mp4ff"
+			}
+		],
+		"chapter": "oss",
+		"detail": {
+			"ko": "Go MP4 라이브러리 mp4ff에 VP9 Common Encryption(cenc) 지원을 추가했고 merge됐습니다. 미디어 서버에 DRM과 암호화를 넣다가 하게 된 기여입니다.",
+			"en": "I added VP9 Common Encryption (cenc) support to mp4ff, a Go MP4 library, and it was merged. The contribution grew out of building DRM and encryption for the media server."
+		},
+		"did": {
+			"ko": [
+				"프레임 헤더와 superframe index는 plaintext로 두고 프레임 내부만 블록 단위로 암호화",
+				"subsample protection range 계산 구현"
+			],
+			"en": [
+				"Leaves the frame header and superframe index in plaintext and encrypts only the frame body, block by block",
+				"Implemented the subsample protection range calculation"
+			]
+		},
+		"address": "github.com/Eyevinn/mp4ff",
+		"media": {
+			"kind": "video",
+			"src": "vp9-cenc.mp4",
+			"poster": "vp9-cenc.jpg",
+			"label": {
+				"ko": "VP9 Common Encryption 설명 애니메이션. 프레임 헤더와 superframe index는 그대로 두고 프레임 데이터만 16바이트 블록 단위로 암호화한 다음, merge된 pull request를 보여 줍니다.",
+				"en": "Animation of VP9 Common Encryption. Frame headers and the superframe index stay clear, the frame data is encrypted in 16-byte blocks, and the merged pull request appears at the end."
+			}
+		}
+	},
+	{
+		"name": {
+			"ko": "Gitea · go-sdk, gitea-cli",
+			"en": "Gitea · go-sdk, gitea-cli"
+		},
+		"description": {
+			"ko": "Gitea Go SDK에서 RSA key로 서명할 때 나던 panic을 고쳤습니다(HTTPSign에 ssh.AlgorithmSigner 구현). 공식 CLI gt에는 AI agent가 CI 실패를 확인하고, PR을 쓰고, review까지 하게 해 주는 agent skill을 추가했습니다. 둘 다 merge됐습니다.",
+			"en": "I fixed a panic in the Gitea Go SDK when signing with an RSA key (implemented ssh.AlgorithmSigner in HTTPSign). I also added an agent skill to the official CLI gt that lets an AI agent check CI failures, write PRs and review them. Both were merged."
+		},
+		"tags": {
+			"ko": ["Go", "Gitea", "오픈소스 기여"],
+			"en": ["Go", "Gitea", "Open source contribution"]
+		},
+		"links": [
+			{
+				"label": {
+					"ko": "go-sdk PR #781",
+					"en": "go-sdk PR #781"
+				},
+				"href": "https://gitea.com/gitea/go-sdk/pulls/781"
+			},
+			{
+				"label": {
+					"ko": "gitea-cli PR #29",
+					"en": "gitea-cli PR #29"
+				},
+				"href": "https://gitea.com/gitea/cli/pulls/29"
+			}
+		],
+		"chapter": "oss",
+		"address": "gitea.com/gitea/go-sdk",
+		"media": {
+			"kind": "video",
+			"src": "gitea-pull-requests.mp4",
+			"poster": "gitea-pull-requests.jpg",
+			"label": {
+				"ko": "merge된 Gitea pull request 두 건. go-sdk #781, cli #29 순서로 위에서 아래로 훑습니다.",
+				"en": "Two merged Gitea pull requests. The screen scrolls down go-sdk #781, then cli #29."
+			}
+		}
+	},
+	{
+		"name": {
+			"ko": "onvif-simulator",
+			"en": "onvif-simulator"
+		},
+		"description": {
+			"ko": "Go로 만든 ONVIF 장치 시뮬레이터. Profile S의 장치 쪽 필수 기능을 구현했고 RTSP 서버가 들어 있습니다.",
+			"en": "An ONVIF device simulator written in Go. It implements the required device-side features of Profile S and includes an RTSP server."
+		},
+		"tags": {
+			"ko": ["Go", "ONVIF", "RTSP"],
+			"en": ["Go", "ONVIF", "RTSP"]
+		},
+		"links": [
+			{
+				"label": {
+					"ko": "GitHub",
+					"en": "GitHub"
+				},
+				"href": "https://github.com/GyeongHoKim/onvif-simulator"
+			}
+		],
+		"chapter": "oss",
+		"address": "github.com/GyeongHoKim/onvif-simulator",
+		"media": {
+			"kind": "video",
+			"src": "onvif-simulator.mp4",
+			"poster": "onvif-simulator.jpg",
+			"label": {
+				"ko": "onvif-simulator 동작 애니메이션. 터미널에서 시뮬레이터를 띄우면 ONVIF 클라이언트가 장치를 찾고 RTSP 영상을 재생합니다.",
+				"en": "Animation of onvif-simulator. The simulator starts in a terminal, then an ONVIF client discovers the device and plays its RTSP stream."
+			}
+		}
+	},
+	{
+		"name": {
+			"ko": "gerrit-mcp-server",
+			"en": "gerrit-mcp-server"
+		},
+		"description": {
+			"ko": "AI coding agent를 Gerrit code review에 붙여 줍니다. Review할 change를 찾고, diff를 읽고, line comment를 남기고, review를 올릴 수 있습니다. Go 단일 binary이고 MCP server로도, CLI(agent skill)로도 씁니다.",
+			"en": "Connects AI coding agents to Gerrit code review. They can find changes to review, read diffs, leave line comments and post reviews. A single Go binary that works both as an MCP server and as a CLI (agent skill)."
+		},
+		"tags": {
+			"ko": ["Go", "MCP", "Gerrit"],
+			"en": ["Go", "MCP", "Gerrit"]
+		},
+		"links": [
+			{
+				"label": {
+					"ko": "GitHub",
+					"en": "GitHub"
+				},
+				"href": "https://github.com/GyeongHoKim/gerrit-mcp-server"
+			}
+		],
+		"chapter": "oss",
+		"address": "github.com/GyeongHoKim/gerrit-mcp-server",
+		"media": {
+			"kind": "video",
+			"src": "gerrit-mcp-server.mp4",
+			"poster": "gerrit-mcp-server.jpg",
+			"label": {
+				"ko": "gerrit-mcp-server 동작 애니메이션. Coding agent가 change를 찾아 diff를 읽고, line comment를 남긴 뒤 review를 게시합니다.",
+				"en": "Animation of gerrit-mcp-server. A coding agent finds a change, reads the diff, leaves a line comment and publishes the review."
+			}
+		}
+	},
+	{
+		"name": {
+			"ko": "ky-digest-auth",
+			"en": "ky-digest-auth"
+		},
+		"description": {
+			"ko": "Ky에 HTTP Digest 인증을 붙이는 hook입니다. 401 응답의 challenge를 읽어 Authorization header를 만들고 다시 요청합니다. CCTV, NVR 같은 embedded 장비에서 쓰도록 MD5와 SHA-256을 둘 다 지원합니다.",
+			"en": "A hook that adds HTTP Digest authentication to Ky. It reads the challenge in a 401 response, builds the Authorization header and retries the request. It supports MD5 and SHA-256 for CCTV, NVR and embedded devices."
+		},
+		"tags": {
+			"ko": ["TypeScript", "Ky", "HTTP Digest"],
+			"en": ["TypeScript", "Ky", "HTTP Digest"]
+		},
+		"links": [
+			{
+				"label": {
+					"ko": "GitHub",
+					"en": "GitHub"
+				},
+				"href": "https://github.com/GyeongHoKim/ky-digest-auth"
+			}
+		],
+		"chapter": "oss",
+		"address": "github.com/GyeongHoKim/ky-digest-auth",
+		"media": {
+			"kind": "video",
+			"src": "ky-digest-auth.mp4",
+			"poster": "ky-digest-auth.jpg",
+			"label": {
+				"ko": "ky-digest-auth 동작 애니메이션. 요청이 401과 Digest challenge를 받으면 응답 해시를 계산하고, Authorization header를 붙여 다시 요청해서 200을 받습니다.",
+				"en": "Animation of ky-digest-auth. A request gets a 401 with a Digest challenge, the response hash is computed, and the retry with an Authorization header gets a 200."
+			}
+		}
+	},
+	{
+		"name": {
+			"ko": "UXLint",
+			"en": "UXLint"
+		},
+		"description": {
+			"ko": "AI로 웹앱의 UX를 점검하는 CLI. 페르소나와 핵심 기능을 알려 주면 페이지마다 UX 리포트를 써 줍니다.",
+			"en": "A CLI that checks a web app's UX with AI. Tell it the personas and key features and it writes a UX report for each page."
+		},
+		"tags": {
+			"ko": ["CLI", "AI", "UX"],
+			"en": ["CLI", "AI", "UX"]
+		},
+		"links": [
+			{
+				"label": {
+					"ko": "GitHub",
+					"en": "GitHub"
+				},
+				"href": "https://github.com/GyeongHoKim/uxlint"
+			}
+		],
+		"chapter": "oss",
+		"detail": {
+			"ko": "요즘 만들고 있는 CLI입니다. AI로 웹앱의 UX를 점검하는데, 페르소나와 핵심 기능을 알려 주면 페이지마다 UX 리포트를 써 줍니다.",
+			"en": "What I'm building these days: a CLI that checks a web app's UX with AI. Tell it the personas and key features and it writes a UX report for each page."
+		},
+		"did": {
+			"ko": [
+				"페르소나와 기능 설명을 바탕으로 한 페이지별 평가",
+				"접근성 위반과 Core Web Vitals는 추측하지 않고 측정"
+			],
+			"en": [
+				"Page-by-page evaluation based on the personas and feature descriptions",
+				"Measures accessibility violations and Core Web Vitals instead of guessing them"
+			]
+		},
+		"address": "github.com/GyeongHoKim/uxlint",
+		"media": {
+			"kind": "image",
+			"src": "uxlint-analysis.png",
+			"alt": {
+				"ko": "터미널에서 UXLint가 GitHub 페이지를 분석하면서 찾은 문제를 기록하는 모습",
+				"en": "UXLint in a terminal, analyzing a GitHub page and recording the issues it finds"
+			}
+		}
+	},
+	{
+		"name": {
+			"ko": "GHDS",
+			"en": "GHDS"
+		},
+		"description": {
+			"ko": "이 사이트를 그리는 손그림 디자인 시스템. 디자인 토큰을 만들고, 그 위에 React, Web Components, React Native 컴포넌트를 올렸습니다.",
+			"en": "The hand-drawn design system this site is drawn with. I built the design tokens and, on top of them, React, Web Components and React Native components."
+		},
+		"tags": {
+			"ko": ["React", "Web Components", "Tokens"],
+			"en": ["React", "Web Components", "Tokens"]
+		},
+		"links": [
+			{
+				"label": {
+					"ko": "데모 보기",
+					"en": "View the demo"
+				},
+				"href": "https://gyeonghokim.github.io/gyeongho-design-system"
+			}
+		],
+		"chapter": "oss",
+		"detail": {
+			"ko": "이 사이트를 그리는 손그림 디자인 시스템입니다. 옆에 보이는 것도 실제 GHDS 컴포넌트로 만들었습니다.",
+			"en": "The hand-drawn design system this site is drawn with. The panel next to it is built from real GHDS components."
+		},
+		"did": {
+			"ko": [
+				"토큰 3단계(ref → sys → comp)와 스케치 엔진",
+				"디자인 토큰 한 벌로 React, Web Components, React Native 컴포넌트 구현"
+			],
+			"en": [
+				"Three token tiers (ref → sys → comp) and a sketch engine",
+				"React, Web Components and React Native components built from a single set of design tokens"
+			]
+		},
+		"address": "gyeonghokim.github.io/gyeongho-design-system",
+		"media": {
+			"kind": "custom",
+			"component": "ghds"
+		}
+	}
+]
