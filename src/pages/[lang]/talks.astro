@@ -1,0 +1,425 @@
+---
+import { Image } from "astro:assets";
+import {
+	slidesHref,
+	TALK_TYPES,
+	type Talk,
+	type TalkType,
+	talkEvent,
+	talkHostLine,
+	talks,
+} from "../../data/talks";
+import { getLocaleStaticPaths, type Locale, t } from "../../i18n";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { cycle, TALK_COVER_TILTS_DEG } from "../../lib/paper";
+import { EMAIL, pageTitle } from "../../lib/site";
+import { ALL } from "../../scripts/filter";
+
+export const getStaticPaths = getLocaleStaticPaths;
+
+const locale = Astro.params.lang as Locale;
+const [featured] = talks;
+const TYPE_STYLES = {
+	seminar: { badge: "primary", covers: ["primary", "warning"] },
+	award: { badge: "success", covers: ["success"] },
+} as const satisfies Record<
+	TalkType,
+	{ badge: string; covers: readonly string[] }
+>;
+const coverTone = (index: number, type: TalkType) =>
+	cycle(TYPE_STYLES[type].covers, index);
+const coverTilt = (index: number) =>
+	`--tilt: ${cycle(TALK_COVER_TILTS_DEG, index)}deg`;
+const covers = import.meta.glob<{ default: ImageMetadata }>(
+	"../../assets/talks/*.{jpg,png}",
+	{ eager: true },
+);
+const coverOf = (talk: Talk) => {
+	const name = talk.date.replaceAll(".", "-");
+	const match = Object.entries(covers).find(
+		([path]) => path.replace(/^.*\/|\.\w+$/g, "") === name,
+	);
+	return match?.[1].default;
+};
+const featuredCover = coverOf(featured);
+const entries = talks.map((talk) => ({ talk, cover: coverOf(talk) }));
+const reviewMessage = t(locale, "talks.review", { email: EMAIL });
+const filters = [ALL, ...TALK_TYPES] as const;
+---
+
+<BaseLayout
+	locale={locale}
+	title={pageTitle(t(locale, "talks.title"))}
+	description={t(locale, "talks.description")}
+	current="talks"
+>
+	<section class="container head" aria-labelledby="talks-h">
+		<h1 id="talks-h" class="page-title">{t(locale, "talks.title")}</h1>
+		<p class="lead">{t(locale, "talks.lead")}</p>
+	</section>
+
+	<section class="container featured" aria-labelledby="feat-h">
+		<div class="slide-wrap">
+			{featuredCover ? (
+				<Image
+					class="slide"
+					src={featuredCover}
+					alt=""
+					widths={[640, 1280, 1600]}
+					sizes="(max-width: 760px) 100vw, 640px"
+					loading="eager"
+				/>
+			) : (
+				<div class="slide">
+					<span class="mono kicker">
+						{`${featured.host[locale]} · ${featured.date}`}
+					</span>
+					<span class="hand slide-title">{featured.title[locale]}</span>
+					<span class="sub">{t(locale, "talks.speaker")}</span>
+				</div>
+			)}
+		</div>
+		<div class="info">
+			<gh-badge variant="primary">{t(locale, "talks.recent")}</gh-badge>
+			<h2 id="feat-h" class="hand">{featured.title[locale]}</h2>
+			<dl>
+				<dt>{t(locale, "talks.eventLabel")}</dt>
+				<dd>{talkHostLine(featured, locale)}</dd>
+				<dt>{t(locale, "talks.dateLabel")}</dt>
+				<dd>{featured.date}</dd>
+				{featured.venue && (
+					<>
+						<dt>{t(locale, "talks.venue")}</dt>
+						<dd>{featured.venue[locale]}</dd>
+					</>
+				)}
+				{featured.audience && (
+					<>
+						<dt>{t(locale, "talks.audience")}</dt>
+						<dd>{featured.audience[locale]}</dd>
+					</>
+				)}
+			</dl>
+			{featured.summary && (
+				<p class="summary">
+					{featured.summary.before[locale]}
+					<code>{featured.summary.code}</code>
+					{featured.summary.after[locale]}
+				</p>
+			)}
+			<div class="actions">
+				{featured.slides === "review" && (
+					<gh-button variant="primary" data-review data-message={reviewMessage}>
+						{t(locale, "talks.slides")}
+					</gh-button>
+				)}
+				{slidesHref(featured) && (
+					<gh-button variant="primary" href={slidesHref(featured)}>
+						{t(locale, "talks.slides")}
+					</gh-button>
+				)}
+			</div>
+		</div>
+	</section>
+
+	<section class="container all" aria-labelledby="all-h" data-talks>
+		<div class="all-head">
+			<h2 id="all-h" class="section-title">{t(locale, "talks.all")}</h2>
+			<fieldset aria-label={t(locale, "talks.filter.label")} class="filters">
+				{filters.map((filter) => (
+					<gh-toggle
+						pressed={filter === ALL ? "" : undefined}
+						data-filter={filter}
+					>
+						{t(locale, `talks.filter.${filter}`)}
+					</gh-toggle>
+				))}
+			</fieldset>
+		</div>
+		<div class="grid">
+			{entries.map(({ talk, cover }, i) => (
+				<article data-type={talk.type}>
+					{cover ? (
+						<Image
+							class="cover"
+							src={cover}
+							alt=""
+							widths={[400, 800]}
+							sizes="(max-width: 760px) 100vw, 400px"
+							style={coverTilt(i)}
+						/>
+					) : (
+						<div
+							class="cover"
+							data-tone={coverTone(i, talk.type)}
+							style={coverTilt(i)}
+						>
+							<span class="hand cover-title">{talk.title[locale]}</span>
+						</div>
+					)}
+					<div class="meta">
+						<gh-badge variant={TYPE_STYLES[talk.type].badge}>
+							{t(locale, `talks.kind.${talk.type}`)}
+						</gh-badge>
+						<span class="mono date">{talk.date}</span>
+					</div>
+					<h3>{talk.title[locale]}</h3>
+					<span class="event">{talkEvent(talk, locale)}</span>
+					<div class="links">
+						{talk.slides === "review" && (
+							<a href="#all-h" data-review data-message={reviewMessage}>
+								{t(locale, "talks.slidesLink")}
+								<gh-icon name="external-link" size="sm"></gh-icon>
+							</a>
+						)}
+						{slidesHref(talk) && (
+							<a href={slidesHref(talk)}>
+								{t(locale, "talks.slidesLink")}
+								<gh-icon name="external-link" size="sm"></gh-icon>
+							</a>
+						)}
+					</div>
+				</article>
+			))}
+		</div>
+	</section>
+
+	<section class="container ask" aria-labelledby="ask-h">
+		<gh-card>
+			<div class="ask-box">
+				<div class="ask-text">
+					<h2 id="ask-h" class="hand">{t(locale, "talks.ask.title")}</h2>
+					<span>{t(locale, "talks.ask.text")}</span>
+				</div>
+				<a href={`mailto:${EMAIL}`}>
+					<gh-icon name="mail" size="sm"></gh-icon>{EMAIL}
+				</a>
+			</div>
+		</gh-card>
+	</section>
+
+	<gh-toaster position="bottom-center"></gh-toaster>
+</BaseLayout>
+
+<script>
+import { initReviewToast, initTalkFilter } from "../../scripts/talks";
+
+const list = document.querySelector<HTMLElement>("[data-talks]");
+if (list) initTalkFilter(list);
+const toaster = document.querySelector("gh-toaster");
+if (toaster)
+	initReviewToast(
+		toaster,
+		document.querySelectorAll<HTMLElement>("[data-review]"),
+	);
+</script>
+
+<style>
+.head {
+	padding-block: var(--sys-spacing-3xl) var(--sys-spacing-xl);
+	display: flex;
+	flex-direction: column;
+	gap: var(--sys-spacing-md);
+}
+.lead {
+	max-width: 38em;
+}
+.featured {
+	padding-block: var(--sys-spacing-md) var(--sys-spacing-2xl);
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sys-spacing-2xl);
+	align-items: center;
+}
+.slide-wrap {
+	flex: 1 1 560px;
+	min-width: 0;
+}
+.slide,
+.cover {
+	box-sizing: border-box;
+	background: var(--sys-color-paper-primary);
+	border: var(--sys-border-width-thick) solid var(--sys-color-text-primary);
+}
+.slide {
+	aspect-ratio: 16 / 9;
+	padding: var(--sys-spacing-2xl);
+	border-radius: var(--sys-radius-lg);
+	box-shadow: 6px 6px 0 var(--sys-color-border-default);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: var(--sys-spacing-md);
+}
+.kicker {
+	font-size: var(--sys-typography-caption-fontSize);
+	color: var(--sys-color-text-secondary);
+}
+.slide-title {
+	font-size: calc(var(--sys-typography-heading-fontSize) * 1.4);
+	line-height: var(--sys-typography-heading-lineHeight);
+}
+.sub {
+	color: var(--sys-color-text-secondary);
+}
+.info {
+	flex: 1 1 340px;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--sys-spacing-md);
+}
+.info h2 {
+	margin: 0;
+	font-size: calc(var(--sys-typography-heading-fontSize) * 1.1);
+	line-height: var(--sys-typography-heading-lineHeight);
+}
+dl {
+	margin: 0;
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: var(--sys-spacing-xs) var(--sys-spacing-lg);
+	font-size: var(--sys-typography-caption-fontSize);
+}
+dt {
+	color: var(--sys-color-icon-muted);
+}
+dd {
+	margin: 0;
+}
+.summary {
+	margin: 0;
+	color: var(--sys-color-text-secondary);
+}
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sys-spacing-sm);
+}
+.all {
+	padding-block: var(--sys-spacing-xl) var(--sys-spacing-3xl);
+	display: flex;
+	flex-direction: column;
+	gap: var(--sys-spacing-xl);
+}
+.all-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--sys-spacing-lg);
+}
+.filters {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-inline-size: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sys-spacing-sm);
+}
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+	gap: var(--sys-spacing-2xl);
+}
+article {
+	display: flex;
+	flex-direction: column;
+	gap: var(--sys-spacing-md);
+}
+/* The display rule above would otherwise beat the hidden attribute. */
+article[hidden] {
+	display: none;
+}
+.cover {
+	aspect-ratio: 16 / 9;
+	padding: var(--sys-spacing-lg);
+	display: flex;
+	align-items: flex-end;
+	border-radius: var(--sys-radius-md);
+	box-shadow: 4px 4px 0 var(--sys-color-border-default);
+	transform: rotate(var(--tilt));
+}
+.cover[data-tone="warning"] {
+	background: var(--sys-color-paper-warning);
+}
+.cover[data-tone="success"] {
+	background: var(--sys-color-paper-success);
+}
+img.slide,
+img.cover {
+	display: block;
+	width: 100%;
+	height: auto;
+	padding: 0;
+	object-fit: cover;
+}
+.cover-title {
+	font-size: var(--sys-typography-title-fontSize);
+	line-height: var(--sys-typography-heading-lineHeight);
+}
+.meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--sys-spacing-sm);
+}
+.date {
+	font-size: var(--sys-typography-caption-fontSize);
+	color: var(--sys-color-icon-muted);
+}
+h3 {
+	margin: 0;
+	font-size: var(--sys-typography-title-fontSize);
+	line-height: var(--sys-typography-title-lineHeight);
+}
+.event {
+	font-size: var(--sys-typography-caption-fontSize);
+	color: var(--sys-color-text-secondary);
+}
+.links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sys-spacing-lg);
+	font-weight: var(--sys-typography-label-fontWeight);
+}
+.links a,
+.ask-box a {
+	min-height: var(--tap-target-size);
+	display: inline-flex;
+	align-items: center;
+	gap: var(--sys-spacing-xs);
+}
+.ask {
+	padding-block: 0 var(--sys-spacing-4xl);
+}
+.ask-box {
+	padding: var(--sys-spacing-xl);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--sys-spacing-lg);
+}
+.ask-text {
+	display: flex;
+	flex-direction: column;
+	gap: var(--sys-spacing-xs);
+	color: var(--sys-color-text-secondary);
+}
+.ask-text h2 {
+	margin: 0;
+	font-size: var(--sys-typography-title-fontSize);
+	color: var(--sys-color-text-primary);
+}
+@media (max-width: 760px) {
+	.slide {
+		padding: var(--sys-spacing-lg);
+	}
+	.slide-title {
+		font-size: var(--sys-typography-heading-fontSize);
+	}
+}
+</style>
