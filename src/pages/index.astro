@@ -1,0 +1,50 @@
+---
+import { DEFAULT_LOCALE, LOCALES, localePath, t } from "../i18n";
+import { SITE_NAME } from "../lib/site";
+
+const canonical = new URL(localePath(DEFAULT_LOCALE), Astro.site);
+const homes = Object.fromEntries(
+	LOCALES.map((locale) => [locale, localePath(locale)]),
+);
+---
+
+<!doctype html>
+<html lang={DEFAULT_LOCALE} data-theme="light">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width">
+		<title>{SITE_NAME}</title>
+		<link rel="canonical" href={canonical}>
+		<meta name="robots" content="noindex">
+		<script
+			is:inline
+			define:vars={{ locales: LOCALES, fallback: DEFAULT_LOCALE, homes }}
+		>
+		const languages = navigator.languages?.length
+			? navigator.languages
+			: [navigator.language];
+		let locale = fallback;
+		for (const language of languages) {
+			const primary = String(language).toLowerCase().split("-")[0];
+			if (locales.includes(primary)) {
+				locale = primary;
+				break;
+			}
+		}
+		location.replace(homes[locale]);
+		</script>
+	</head>
+	<body>
+		<h1>{SITE_NAME}</h1>
+		<p>
+			{LOCALES.map((locale, index) => (
+				<>
+					{index > 0 && <span aria-hidden="true"> / </span>}
+					<a href={homes[locale]} lang={locale}>
+						{t(locale, "locale.name")}
+					</a>
+				</>
+			))}
+		</p>
+	</body>
+</html>
