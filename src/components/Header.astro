@@ -1,0 +1,87 @@
+---
+import { type Locale, localePath, t } from "../i18n";
+import { SITE_NAME } from "../lib/site";
+import { type NavPage, SECTIONS } from "./nav";
+
+interface Props {
+	locale: Locale;
+	current?: NavPage;
+}
+
+const { locale, current } = Astro.props;
+---
+
+<header class="no-print container site-header">
+	<a
+		href={localePath(locale)}
+		class="navlink hand brand"
+		aria-label={t(locale, "home.aria", { site: SITE_NAME })}
+		>{SITE_NAME}</a
+	>
+	<nav class="desk-nav" aria-label={t(locale, "nav.main")}>
+		{SECTIONS.map((item) => (
+			<a
+				href={localePath(locale, item)}
+				class="navlink"
+				aria-current={current === item ? "page" : undefined}
+			>
+				{t(locale, `nav.${item}`)}
+			</a>
+		))}
+		<a
+			href={localePath(locale, "rss")}
+			class="navlink rss-link"
+			aria-current={current === "rss" ? "page" : undefined}
+		>
+			<gh-badge variant="warning">{t(locale, "nav.rss")}</gh-badge>
+		</a>
+	</nav>
+</header>
+
+<style>
+/* GHDS has no muted text token, so this uses the default icon colour. */
+.navlink {
+	color: var(--sys-color-icon-default);
+	text-decoration: none;
+	padding: var(--sys-spacing-xs) 2px;
+	border-bottom: var(--sys-border-width-default) solid transparent;
+}
+.navlink:hover {
+	color: var(--sys-color-text-primary);
+	border-bottom-color: var(--sys-color-border-default);
+}
+.navlink[aria-current="page"] {
+	color: var(--sys-color-text-primary);
+	border-bottom: var(--sys-border-width-thick) solid var(--sys-color-text-link);
+}
+.navlink:focus-visible {
+	outline: 2px solid var(--sys-color-border-focus);
+	outline-offset: 3px;
+}
+.site-header {
+	padding-top: var(--sys-spacing-lg);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--sys-spacing-md);
+}
+.brand {
+	font-size: var(--sys-typography-heading-fontSize);
+	font-weight: 700;
+	color: var(--sys-color-text-primary);
+	border-bottom: 0;
+}
+.desk-nav {
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 28px;
+	font-size: var(--sys-typography-body-fontSize);
+	font-weight: 500;
+}
+.rss-link {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--sys-spacing-xs);
+}
+</style>

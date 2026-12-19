@@ -1,0 +1,99 @@
+---
+import { LOCALES, type Locale, localePath, t } from "../i18n";
+import { EMAIL, GITHUB_URL, SITE_NAME, WEBRING } from "../lib/site";
+import LangSwitch from "./LangSwitch.astro";
+import { SLASH_PAGES, slashLabel } from "./nav";
+
+interface Props {
+	locale: Locale;
+	publishedLocales?: readonly Locale[];
+}
+
+const { locale, publishedLocales = LOCALES } = Astro.props;
+---
+
+<footer class="no-print container site-footer">
+	<div class="webring">
+		<a href={`${WEBRING.url}/previous`} class="tap"
+			><gh-icon name="arrow-left" size="sm"></gh-icon>
+			{t(locale, "footer.webring.previous")}</a
+		>
+		<a href={WEBRING.url} class="tap hand webring-name">{WEBRING.name}</a>
+		<a href={`${WEBRING.url}/next`} class="tap"
+			>{t(locale, "footer.webring.next")}<gh-icon
+				name="arrow-right"
+				size="sm"
+			></gh-icon></a
+		>
+	</div>
+	<div class="meta">
+		<a
+			href={localePath(locale, "rss#buttons")}
+			class="button88 hand"
+			aria-label={t(locale, "footer.buttons", { site: SITE_NAME })}
+			>{SITE_NAME}</a
+		>
+		<nav class="mono slash" aria-label={t(locale, "footer.slash")}>
+			{SLASH_PAGES.map(({ name, path }) => (
+				<a href={localePath(locale, path)} class="tap">
+					{slashLabel(name)}
+				</a>
+			))}
+		</nav>
+		<div class="links">
+			<a href={localePath(locale, "guestbook")} class="tap"
+				>{t(locale, "footer.guestbook")}</a
+			>
+			<a href={localePath(locale, "rss#blogroll")} class="tap"
+				>{t(locale, "footer.blogroll")}</a
+			>
+			<a href={GITHUB_URL} rel="me" class="tap">GitHub</a>
+			<a href={localePath(locale, "rss")} class="tap">{t(locale, "nav.rss")}</a>
+			<a href={`mailto:${EMAIL}`} class="tap"
+				><gh-icon name="mail" size="sm"></gh-icon>{EMAIL}</a
+			>
+		</div>
+	</div>
+	<LangSwitch locale={locale} publishedLocales={publishedLocales} />
+</footer>
+
+<style>
+.site-footer {
+	padding-block: var(--sys-spacing-2xl) var(--sys-spacing-3xl);
+	display: flex;
+	flex-direction: column;
+	gap: var(--sys-spacing-lg);
+	border-top: var(--sys-border-width-default) dashed
+		var(--sys-color-border-default);
+}
+.webring {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: var(--sys-spacing-md);
+	font-size: var(--sys-typography-label-fontSize);
+}
+.webring-name {
+	font-size: var(--sys-typography-title-fontSize);
+}
+.meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--sys-spacing-md);
+	font-size: var(--sys-typography-label-fontSize);
+	color: var(--sys-color-text-secondary);
+}
+.slash {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+.links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--sys-spacing-md);
+}
+</style>
