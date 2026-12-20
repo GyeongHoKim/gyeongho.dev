@@ -4,14 +4,8 @@ variable "site_domain" {
   default     = "gyeongho.dev"
 }
 
-variable "vercel_apex_ip" {
-  description = "IPv4 address Vercel requires for the apex A record."
+variable "vercel_dns_target" {
+  description = "Project-specific CNAME target Vercel gives for the apex and www. Cloudflare flattens the apex CNAME."
   type        = string
-  default     = "76.76.21.21"
-}
-
-variable "vercel_www_target" {
-  description = "Hostname Vercel requires for the www CNAME record."
-  type        = string
-  default     = "cname.vercel-dns.com"
+  default     = "c217b707796e4ccd.vercel-dns-017.com"
 }

@@ -8,8 +8,8 @@ data "cloudflare_zone" "site" {
 resource "cloudflare_dns_record" "apex" {
   zone_id = data.cloudflare_zone.site.zone_id
   name    = var.site_domain
-  type    = "A"
-  content = var.vercel_apex_ip
+  type    = "CNAME"
+  content = var.vercel_dns_target
   ttl     = 1
   proxied = false
 }
@@ -18,7 +18,7 @@ resource "cloudflare_dns_record" "www" {
   zone_id = data.cloudflare_zone.site.zone_id
   name    = "www.${var.site_domain}"
   type    = "CNAME"
-  content = var.vercel_www_target
+  content = var.vercel_dns_target
   ttl     = 1
   proxied = false
 }
