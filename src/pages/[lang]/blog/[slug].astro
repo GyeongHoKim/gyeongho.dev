@@ -10,9 +10,6 @@ import { DEMO_SERIES } from "../../../lib/series";
 import { pageTitle } from "../../../lib/site";
 import { FISHEYE_DEMO_ID } from "../../../scripts/fisheye-config";
 
-// A demo may ship reserve.css to hold the height of its tag before it loads.
-import.meta.glob("../../../demos/*/reserve.css", { eager: true });
-
 export async function getStaticPaths() {
 	const byLocale = await Promise.all(
 		LOCALES.map(async (locale) => ({ locale, posts: await getPosts(locale) })),
@@ -132,12 +129,6 @@ const url = new URL(Astro.url.pathname, Astro.site);
 	</div>
 </BaseLayout>
 
-<script>
-import { initDemos } from "../../../scripts/demo-loader";
-
-initDemos(document, import.meta.glob("../../../demos/*/index.ts"));
-</script>
-
 <style>
 .layout {
 	padding-block: var(--sys-spacing-2xl) var(--sys-spacing-3xl);
@@ -150,7 +141,7 @@ initDemos(document, import.meta.glob("../../../demos/*/index.ts"));
 	flex: 999 1 600px;
 	min-width: 0;
 	max-width: 720px;
-	/* Demos reserve their height in cqi units of this width. */
+	/* Visuals in a post size themselves in cqi units of this width. */
 	container-type: inline-size;
 }
 .crumb {
@@ -178,21 +169,6 @@ h1 {
 .prose {
 	font-size: calc(var(--sys-typography-body-fontSize) * 1.125);
 	line-height: 1.8;
-}
-/* The markup inside a demo tag is its fallback until the demo is ready. */
-.prose :global([data-demo-state="ready"] > :not([data-demo-stage])) {
-	display: none;
-}
-.prose :global([data-demo-state="loading"]) {
-	position: relative;
-}
-.prose :global([data-demo-state="loading"] > [data-demo-stage]) {
-	position: absolute;
-	inset: 0 0 auto;
-	visibility: hidden;
-}
-.prose :global([data-demo-state="failed"]) {
-	min-block-size: 0;
 }
 .prose :global(h2) {
 	margin: var(--sys-spacing-2xl) 0 var(--sys-spacing-sm);

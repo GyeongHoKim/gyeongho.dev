@@ -4,7 +4,7 @@ import { blogSource } from "./lib/blog-source";
 import { postSchema } from "./lib/post-schema";
 
 const blog = defineCollection({
-	loader: glob({ base: blogSource, pattern: "**/*.md" }),
+	loader: glob({ base: blogSource, pattern: "**/*.{md,mdx}" }),
 	schema: postSchema,
 });
 

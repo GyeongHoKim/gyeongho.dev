@@ -1,3 +1,4 @@
+import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 import { DEFAULT_LOCALE, LANGUAGE_TAGS, LOCALES } from "./src/i18n";
@@ -16,6 +17,7 @@ export default defineConfig({
 		routing: { prefixDefaultLocale: true, redirectToDefaultLocale: false },
 	},
 	integrations: [
+		mdx(),
 		sitemap({
 			// The root page only redirects to a locale and is noindex.
 			filter: (page) => new URL(page).pathname !== "/",
