@@ -17,6 +17,7 @@ const shown = limit === undefined ? posts : posts.slice(0, limit);
 	{shown.map((post) => (
 		<li
 			data-post
+			data-title={post.data.title}
 			data-tags={JSON.stringify(post.data.tags)}
 			data-series={post.data.series}
 		>

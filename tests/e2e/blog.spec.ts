@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { t } from "../../src/i18n";
 import { type Series, seriesLabel } from "../../src/lib/series";
 import { feedPath } from "../../src/lib/site";
 import {
@@ -41,4 +42,18 @@ test("a series filter keeps only the posts of that series", async ({
 	await expect(
 		page.getByRole("link", { name: postTitle("en", OLDER) }),
 	).toBeHidden();
+});
+
+test("search keeps the posts whose title or tag matches", async ({ page }) => {
+	await page.goto("/en/blog/");
+	await page
+		.getByRole("searchbox", { name: t("en", "blog.search.label") })
+		.fill(postTitle("en", OLDER));
+	await expect(
+		page.getByRole("link", { name: postTitle("en", OLDER) }),
+	).toBeVisible();
+	await expect(
+		page.getByRole("link", { name: postTitle("en", NEWER) }),
+	).toBeHidden();
+	await expect(page).toHaveURL(/[?&]q=/);
 });

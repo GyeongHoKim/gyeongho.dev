@@ -6,6 +6,7 @@ import "@ghds/web-components/card";
 import "@ghds/web-components/icon";
 import "@ghds/web-components/input";
 import "@ghds/web-components/marker";
+import "@ghds/web-components/pagination";
 import "@ghds/web-components/slider";
 import "@ghds/web-components/toast";
 import "@ghds/web-components/toaster";
