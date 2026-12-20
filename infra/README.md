@@ -1,6 +1,6 @@
 # Infrastructure
 
-Terraform config for the `gyeongho.dev` apex (A) and `www` (CNAME) DNS records in Cloudflare. Other records (mail, `blog`, ...) are not managed here.
+Terraform config for the `gyeongho.dev` apex and `www` CNAME records in Cloudflare. Other records (mail, `blog`, ...) are not managed here.
 
 State lives in HCP Terraform, organization `ghkim`, workspace `gyeongho-dev`.
 
@@ -25,7 +25,7 @@ mise run infra:apply
 
 ## Record values
 
-The defaults of `vercel_apex_ip` and `vercel_www_target` in `variables.tf` are the values Vercel documents. Confirm them against the Vercel domain settings before any apply. Records are not proxied so Vercel can issue the TLS certificate.
+The default of `vercel_dns_target` in `variables.tf` is the CNAME target `vercel domains verify gyeongho.dev` recommends for this project. Confirm it there before any apply. Records are not proxied so Vercel can issue the TLS certificate.
 
 ## Importing existing records
 
