@@ -222,7 +222,10 @@ export const ui = {
 		"blog.empty": "아직 올린 글이 없습니다.",
 		"blog.filter.label": "주제로 거르기",
 		"blog.filter.all": "전체",
-		"blog.filter.none": "맞는 글이 없습니다. 다른 주제를 골라 보세요.",
+		"blog.filter.none": "맞는 글이 없습니다.",
+		"blog.search.label": "글 찾기",
+		"blog.search.placeholder": "검색",
+		"blog.pagination.label": "글 목록 페이지",
 		"blog.series.title": "Series",
 		"blog.series.text":
 			"여러 편으로 이어지는 글을 주제별로 묶었습니다. 누르면 그 시리즈 글만 보입니다.",
@@ -541,7 +544,10 @@ export const ui = {
 		"blog.empty": "Nothing published yet.",
 		"blog.filter.label": "Filter by topic",
 		"blog.filter.all": "All",
-		"blog.filter.none": "No posts match. Try another topic.",
+		"blog.filter.none": "No posts match.",
+		"blog.search.label": "Search posts",
+		"blog.search.placeholder": "Search",
+		"blog.pagination.label": "Post pages",
 		"blog.series.title": "Series",
 		"blog.series.text":
 			"Multi-part posts grouped by topic. Pick one to see only that series.",

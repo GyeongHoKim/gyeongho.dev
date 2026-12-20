@@ -44,6 +44,12 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
 				<p class="empty-row">{t(locale, "blog.empty")}</p>
 			) : (
 				<>
+					<gh-input
+						type="search"
+						data-blog-search
+						aria-label={t(locale, "blog.search.label")}
+						placeholder={t(locale, "blog.search.placeholder")}
+					></gh-input>
 					{tags.length > 0 && (
 						<fieldset
 							aria-label={t(locale, "blog.filter.label")}
@@ -68,6 +74,11 @@ const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
 					<gh-alert variant="info" data-filter-none hidden>
 						{t(locale, "blog.filter.none")}
 					</gh-alert>
+					<gh-pagination
+						data-blog-pager
+						label={t(locale, "blog.pagination.label")}
+						hidden
+					></gh-pagination>
 				</>
 			)}
 		</div>
@@ -178,7 +189,8 @@ if (root) initBlogFilter(root);
 	color: var(--sys-color-text-secondary);
 }
 [data-year][hidden],
-[data-filter-none][hidden] {
+[data-filter-none][hidden],
+[data-blog-pager][hidden] {
 	display: none;
 }
 .aside {
