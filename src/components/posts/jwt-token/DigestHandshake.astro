@@ -1,0 +1,250 @@
+---
+import { digestResponse, md5 } from "./digest";
+import { stringsFor } from "./strings";
+
+const s = stringsFor(Astro.params.lang).handshake;
+
+const request = {
+	username: "admin",
+	realm: "vms",
+	password: "admin1234",
+	method: "GET",
+	uri: "/api/cameras",
+	nonce: "a2f9c0d17e3b",
+	nc: "00000001",
+	cnonce: "5e81bb02",
+	qop: "auth",
+};
+const { ha1, response } = await digestResponse(request, "MD5");
+// rspauth hashes A2 without the method (RFC 7616 §3.5).
+const rspauth = md5(
+	`${ha1}:${request.nonce}:${request.nc}:${request.cnonce}:${request.qop}:${md5(`:${request.uri}`)}`,
+);
+
+const messages = [
+	{
+		to: "server",
+		line: `GET ${request.uri}`,
+		headers: `GET ${request.uri} HTTP/1.1`,
+	},
+	{
+		to: "client",
+		line: "401 Unauthorized",
+		headers: [
+			"HTTP/1.1 401 Unauthorized",
+			`WWW-Authenticate: Digest realm="${request.realm}",`,
+			`    qop="${request.qop}", algorithm=MD5,`,
+			`    nonce="${request.nonce}"`,
+		].join("\n"),
+	},
+	{
+		to: "server",
+		line: `GET ${request.uri} + Authorization`,
+		headers: [
+			`GET ${request.uri} HTTP/1.1`,
+			`Authorization: Digest username="${request.username}",`,
+			`    realm="${request.realm}", uri="${request.uri}",`,
+			`    nonce="${request.nonce}", nc=${request.nc},`,
+			`    cnonce="${request.cnonce}", qop=${request.qop},`,
+			`    response="${response}"`,
+		].join("\n"),
+	},
+	{
+		to: "client",
+		line: "200 OK",
+		headers: [
+			"HTTP/1.1 200 OK",
+			`Authentication-Info: qop=${request.qop}, nc=${request.nc},`,
+			`    cnonce="${request.cnonce}",`,
+			`    rspauth="${rspauth}"`,
+		].join("\n"),
+	},
+] as const;
+---
+
+<figure class="handshake" data-handshake aria-label={s.label}>
+	<div class="lanes" aria-hidden="true">
+		<span>{s.client}</span>
+		<span>{s.server}</span>
+	</div>
+	<ol class="steps">
+		{messages.map((message, index) => (
+			<li class="step" data-step={index}>
+				<div class:list={["arrow", `to-${message.to}`]} aria-hidden="true">
+					<span class="line-label mono">{message.line}</span>
+				</div>
+				<div class="detail">
+					<p class="title">
+						{index + 1}. {s.steps[index].title}
+					</p>
+					<pre class="headers" set:text={message.headers} />
+					<p class="note">{s.steps[index].note}</p>
+				</div>
+			</li>
+		))}
+	</ol>
+	<div class="controls" data-controls hidden>
+		<gh-button variant="neutral" data-prev>{s.prev}</gh-button>
+		<span class="mono counter" aria-live="polite" data-counter></span>
+		<gh-button variant="primary" data-next>{s.next}</gh-button>
+	</div>
+</figure>
+
+<script>
+for (const figure of document.querySelectorAll<HTMLElement>(
+	"[data-handshake]",
+)) {
+	const steps = [...figure.querySelectorAll<HTMLElement>("[data-step]")];
+	const controls = figure.querySelector<HTMLElement>("[data-controls]")!;
+	const prev = figure.querySelector<HTMLElement>("[data-prev]")!;
+	const next = figure.querySelector<HTMLElement>("[data-next]")!;
+	const counter = figure.querySelector<HTMLElement>("[data-counter]")!;
+	let current = 0;
+
+	const show = (index: number) => {
+		current = Math.max(0, Math.min(steps.length - 1, index));
+		steps.forEach((step, i) => {
+			step.dataset.state =
+				i === current ? "current" : i < current ? "done" : "later";
+		});
+		counter.textContent = `${current + 1} / ${steps.length}`;
+		prev.toggleAttribute("disabled", current === 0);
+		next.toggleAttribute("disabled", current === steps.length - 1);
+	};
+
+	prev.addEventListener("click", () => show(current - 1));
+	next.addEventListener("click", () => show(current + 1));
+	figure.dataset.enhanced = "";
+	controls.hidden = false;
+	show(0);
+}
+</script>
+
+<style>
+.handshake {
+	margin: var(--sys-spacing-xl) 0;
+	padding: var(--sys-spacing-lg);
+	border: var(--sys-border-width-thin) solid var(--sys-color-border-default);
+	border-radius: var(--sys-radius-md);
+	background: var(--sys-color-bg-surface);
+	font-size: var(--sys-typography-body-fontSize);
+	line-height: var(--sys-typography-body-lineHeight);
+}
+.lanes {
+	display: flex;
+	justify-content: space-between;
+	font-family: var(--sys-typography-label-fontFamily);
+	font-size: var(--sys-typography-label-fontSize);
+	font-weight: 600;
+	color: var(--sys-color-text-secondary);
+}
+.steps {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	/* Lifelines of the two parties. */
+	background:
+		linear-gradient(
+			var(--sys-color-border-strong),
+			var(--sys-color-border-strong)
+		)
+		left 0.75em top / var(--sys-border-width-thin) 100% no-repeat,
+		linear-gradient(
+			var(--sys-color-border-strong),
+			var(--sys-color-border-strong)
+		)
+		right 0.75em top / var(--sys-border-width-thin) 100% no-repeat;
+}
+.step {
+	padding: var(--sys-spacing-md) 1.5em;
+	transition: opacity 0.2s;
+}
+.arrow {
+	position: relative;
+	/* Reach from one lifeline to the other. */
+	margin-inline: -0.75em;
+	margin-block: var(--sys-spacing-lg) var(--sys-spacing-sm);
+	block-size: var(--sys-border-width-thick);
+	background: var(--sys-color-text-primary);
+}
+.arrow::after {
+	content: "";
+	position: absolute;
+	inset-block-start: 50%;
+	border-block: 6px solid transparent;
+	translate: 0 -50%;
+}
+.to-server::after {
+	inset-inline-end: -2px;
+	border-inline-start: 10px solid var(--sys-color-text-primary);
+}
+.to-client::after {
+	inset-inline-start: -2px;
+	border-inline-end: 10px solid var(--sys-color-text-primary);
+}
+.to-client {
+	background: var(--sys-color-text-danger);
+}
+.to-client::after {
+	border-inline-end-color: var(--sys-color-text-danger);
+}
+.step:last-child .to-client {
+	background: var(--sys-color-text-primary);
+}
+.step:last-child .to-client::after {
+	border-inline-end-color: var(--sys-color-text-primary);
+}
+.line-label {
+	position: absolute;
+	inset-block-end: var(--sys-spacing-xs);
+	inset-inline: 0;
+	text-align: center;
+	font-size: var(--sys-typography-caption-fontSize);
+	font-family: var(--sys-typography-code-fontFamily);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.detail {
+	margin-block-start: var(--sys-spacing-md);
+}
+.title {
+	margin: 0 0 var(--sys-spacing-xs);
+	font-weight: 600;
+}
+.headers {
+	margin: 0 0 var(--sys-spacing-xs);
+	font-size: var(--sys-typography-caption-fontSize);
+	overflow-x: auto;
+}
+.note {
+	margin: 0;
+	color: var(--sys-color-text-secondary);
+}
+.controls {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--sys-spacing-md);
+	margin-block-start: var(--sys-spacing-md);
+}
+.controls[hidden] {
+	display: none;
+}
+.counter {
+	font-family: var(--sys-typography-code-fontFamily);
+	color: var(--sys-color-text-secondary);
+}
+[data-enhanced] [data-state="later"] {
+	opacity: 0.2;
+}
+[data-enhanced] [data-state="later"] .detail,
+[data-enhanced] [data-state="done"] .detail {
+	display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	.step {
+		transition: none;
+	}
+}
+</style>

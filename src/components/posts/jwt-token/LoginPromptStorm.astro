@@ -1,0 +1,277 @@
+---
+import { stringsFor } from "./strings";
+
+const s = stringsFor(Astro.params.lang).storm;
+const prompts = [0, 1, 2, 3].map((count) => s.prompts(count));
+---
+
+<figure
+	class="storm"
+	data-storm
+	data-prompts={JSON.stringify(prompts)}
+	data-unauthorized={s.unauthorized}
+	data-ok={s.ok}
+	data-play={s.play}
+	data-replay={s.replay}
+	aria-label={s.label}
+>
+	<div class="stage" data-stage hidden>
+		<fieldset class="modes" aria-label={s.label}>
+			<gh-button variant="primary" aria-pressed="true" data-mode="digest"
+				>{s.digest}</gh-button
+			>
+			<gh-button variant="neutral" aria-pressed="false" data-mode="token"
+				>{s.token}</gh-button
+			>
+		</fieldset>
+		<div class="window" aria-hidden="true">
+			<div class="chrome"><i></i><i></i><i></i></div>
+			<div class="page">
+				<span class="fake-button">{s.button}</span>
+				<ul class="requests">
+					{s.requests.map((line) => (
+						<li>
+							<span class="mono">{line}</span>
+							<gh-badge variant="neutral" data-status>
+								…
+							</gh-badge>
+						</li>
+					))}
+				</ul>
+				<div class="dialog" data-dialog hidden>
+					<strong>{s.dialogTitle}</strong>
+					<span>{s.dialogBody}</span>
+					<span class="field"></span>
+					<span class="field"></span>
+				</div>
+			</div>
+		</div>
+		<div class="controls">
+			<gh-button variant="primary" data-run>{s.play}</gh-button>
+			<span class="mono count" aria-live="polite" data-count>{prompts[0]}</span>
+		</div>
+	</div>
+	<figcaption>
+		<span data-summary="digest">{s.digestSummary}</span>
+		<span data-summary="token">{s.tokenSummary}</span>
+	</figcaption>
+</figure>
+
+<script>
+import { prefersReducedMotion } from "../../../scripts/media";
+
+type Mode = "digest" | "token";
+type Status = "pending" | "unauthorized" | "ok";
+
+const STEP_MS = 700;
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+for (const figure of document.querySelectorAll<HTMLElement>("[data-storm]")) {
+	const data = figure.dataset;
+	const prompts: string[] = JSON.parse(data.prompts ?? "[]");
+	const badges = [...figure.querySelectorAll<HTMLElement>("[data-status]")];
+	const dialog = figure.querySelector<HTMLElement>("[data-dialog]")!;
+	const count = figure.querySelector<HTMLElement>("[data-count]")!;
+	const run = figure.querySelector<HTMLElement>("[data-run]")!;
+	const modeButtons = [...figure.querySelectorAll<HTMLElement>("[data-mode]")];
+	const summaries = [...figure.querySelectorAll<HTMLElement>("[data-summary]")];
+	let mode: Mode = "digest";
+	let runId = 0;
+
+	const setStatus = (index: number, status: Status) => {
+		const badge = badges[index];
+		badge.setAttribute(
+			"variant",
+			status === "ok"
+				? "success"
+				: status === "unauthorized"
+					? "danger"
+					: "neutral",
+		);
+		badge.textContent =
+			status === "ok"
+				? (data.ok ?? "")
+				: status === "unauthorized"
+					? (data.unauthorized ?? "")
+					: "…";
+	};
+
+	const reset = () => {
+		runId++;
+		for (let i = 0; i < badges.length; i++) setStatus(i, "pending");
+		dialog.hidden = true;
+		count.textContent = prompts[0];
+		for (const summary of summaries)
+			summary.hidden = summary.dataset.summary !== mode;
+	};
+
+	const play = async () => {
+		reset();
+		const id = runId;
+		const reduced = prefersReducedMotion();
+		const step = (ms: number) => (reduced ? Promise.resolve() : wait(ms));
+		const alive = () => id === runId;
+		run.setAttribute("disabled", "");
+
+		if (mode === "token") {
+			for (let i = 0; i < badges.length; i++) {
+				await step(STEP_MS / 2);
+				if (!alive()) return;
+				setStatus(i, "ok");
+			}
+		} else {
+			await step(STEP_MS);
+			for (let i = 0; i < badges.length && alive(); i++) {
+				for (let j = i; j < badges.length; j++) setStatus(j, "unauthorized");
+				dialog.hidden = false;
+				count.textContent = prompts[i + 1];
+				await step(STEP_MS * 1.5);
+				if (!alive()) return;
+				dialog.hidden = true;
+				setStatus(i, "ok");
+				await step(STEP_MS / 2);
+			}
+		}
+		if (!alive()) return;
+		run.removeAttribute("disabled");
+		run.textContent = data.replay ?? "";
+	};
+
+	for (const button of modeButtons) {
+		button.addEventListener("click", () => {
+			mode = button.dataset.mode as Mode;
+			for (const other of modeButtons) {
+				const on = other === button;
+				other.setAttribute("variant", on ? "primary" : "neutral");
+				other.setAttribute("aria-pressed", String(on));
+			}
+			run.removeAttribute("disabled");
+			run.textContent = data.play ?? "";
+			reset();
+		});
+	}
+	run.addEventListener("click", () => void play());
+	figure.querySelector<HTMLElement>("[data-stage]")!.hidden = false;
+	reset();
+}
+</script>
+
+<style>
+.storm {
+	margin: var(--sys-spacing-xl) 0;
+	padding: var(--sys-spacing-lg);
+	border: var(--sys-border-width-thin) solid var(--sys-color-border-default);
+	border-radius: var(--sys-radius-md);
+	background: var(--sys-color-bg-surface);
+}
+.stage[hidden] {
+	display: none;
+}
+.modes {
+	display: flex;
+	gap: var(--sys-spacing-sm);
+	margin: 0 0 var(--sys-spacing-md);
+	padding: 0;
+	border: 0;
+}
+.window {
+	border: var(--sys-border-width-default) solid var(--sys-color-border-strong);
+	border-radius: var(--sys-radius-sm);
+	overflow: hidden;
+}
+.chrome {
+	display: flex;
+	gap: var(--sys-spacing-xs);
+	padding: var(--sys-spacing-xs) var(--sys-spacing-sm);
+	background: var(--sys-color-bg-muted);
+}
+.chrome i {
+	inline-size: 8px;
+	block-size: 8px;
+	border-radius: var(--sys-radius-pill);
+	background: var(--sys-color-border-strong);
+}
+.page {
+	position: relative;
+	padding: var(--sys-spacing-md);
+	min-block-size: 11rem;
+	background: var(--sys-color-bg-canvas);
+}
+.fake-button {
+	display: inline-block;
+	padding: var(--sys-spacing-xs) var(--sys-spacing-sm);
+	border: var(--sys-border-width-thin) solid var(--sys-color-border-default);
+	border-radius: var(--sys-radius-sm);
+	font-size: var(--sys-typography-caption-fontSize);
+}
+.requests {
+	margin: var(--sys-spacing-md) 0 0;
+	padding: 0;
+	list-style: none;
+	font-family: var(--sys-typography-code-fontFamily);
+	font-size: var(--sys-typography-caption-fontSize);
+}
+.requests li {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--sys-spacing-sm);
+	padding-block: var(--sys-spacing-xs);
+}
+.dialog {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-content: center;
+	gap: var(--sys-spacing-xs);
+	padding: var(--sys-spacing-md);
+	background: color-mix(in srgb, var(--sys-color-bg-overlay) 55%, transparent);
+	text-align: center;
+	font-size: var(--sys-typography-caption-fontSize);
+}
+.dialog[hidden] {
+	display: none;
+}
+.dialog > * {
+	background: var(--sys-color-bg-surface);
+	padding-inline: var(--sys-spacing-md);
+}
+.dialog strong {
+	padding-block-start: var(--sys-spacing-sm);
+	border-start-start-radius: var(--sys-radius-sm);
+	border-start-end-radius: var(--sys-radius-sm);
+}
+.field {
+	block-size: 1.5rem;
+	border-inline: var(--sys-spacing-md) solid var(--sys-color-bg-surface);
+	background: var(--sys-color-bg-muted);
+}
+.field:last-child {
+	border-block-end: var(--sys-spacing-sm) solid var(--sys-color-bg-surface);
+	border-end-start-radius: var(--sys-radius-sm);
+	border-end-end-radius: var(--sys-radius-sm);
+}
+.controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--sys-spacing-md);
+	margin-block-start: var(--sys-spacing-md);
+}
+.count {
+	font-family: var(--sys-typography-code-fontFamily);
+	font-weight: 700;
+	color: var(--sys-color-text-danger);
+}
+figcaption {
+	display: grid;
+	gap: var(--sys-spacing-xs);
+	margin-block-start: var(--sys-spacing-md);
+	font-size: var(--sys-typography-caption-fontSize);
+	color: var(--sys-color-text-secondary);
+}
+figcaption [hidden] {
+	display: none;
+}
+</style>

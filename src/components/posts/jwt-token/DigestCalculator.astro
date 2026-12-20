@@ -1,0 +1,205 @@
+---
+import { digestResponse, RFC_EXAMPLE } from "./digest";
+import { stringsFor } from "./strings";
+
+const s = stringsFor(Astro.params.lang).calculator;
+const fields = ["username", "password", "uri", "nonce"] as const;
+const { ha1, ha2, response } = await digestResponse(RFC_EXAMPLE, "MD5");
+const e = RFC_EXAMPLE;
+---
+
+<figure
+	class="calculator"
+	data-calculator
+	data-example={JSON.stringify(RFC_EXAMPLE)}
+	aria-label={s.label}
+>
+	<fieldset class="algorithms" aria-label={s.algorithm} data-algorithms hidden>
+		<gh-button variant="primary" aria-pressed="true" data-algorithm="MD5"
+			>MD5</gh-button
+		>
+		<gh-button variant="neutral" aria-pressed="false" data-algorithm="SHA-256"
+			>SHA-256</gh-button
+		>
+	</fieldset>
+	<div class="inputs" data-inputs hidden>
+		{fields.map((field) => (
+			<gh-input label={s[field]} value={e[field]} data-field={field} />
+		))}
+		<gh-button variant="neutral" data-new-nonce>{s.newNonce}</gh-button>
+	</div>
+	<dl class="steps mono">
+		<div>
+			<dt>
+				HA1 = <span data-algo>MD5</span>(<span data-out="a1"
+					>{e.username}:{e.realm}:{e.password}</span
+				>)
+			</dt>
+			<dd data-out="ha1">{ha1}</dd>
+		</div>
+		<div>
+			<dt>
+				HA2 = <span data-algo>MD5</span>(<span data-out="a2"
+					>{e.method}:{e.uri}</span
+				>)
+			</dt>
+			<dd data-out="ha2">{ha2}</dd>
+		</div>
+		<div class="result">
+			<dt>
+				response = <span data-algo>MD5</span>(HA1:<span
+					data-out="nonce"
+					class="nonce"
+					>{e.nonce}</span
+				>:{e.nc}:{e.cnonce}:{e.qop}:HA2)
+			</dt>
+			<dd data-out="response" aria-live="polite">{response}</dd>
+		</div>
+	</dl>
+</figure>
+
+<script>
+import {
+	type DigestAlgorithm,
+	type DigestInput,
+	digestResponse,
+} from "./digest";
+
+const randomNonce = () =>
+	Array.from(crypto.getRandomValues(new Uint8Array(17)), (byte) =>
+		byte.toString(16).padStart(2, "0"),
+	).join("");
+
+for (const figure of document.querySelectorAll<HTMLElement>(
+	"[data-calculator]",
+)) {
+	const input: DigestInput = JSON.parse(figure.dataset.example ?? "{}");
+	const out = (name: string) =>
+		figure.querySelector<HTMLElement>(`[data-out="${name}"]`)!;
+	const fields = [
+		...figure.querySelectorAll<HTMLElement & { value: string }>("[data-field]"),
+	];
+
+	let algorithm: DigestAlgorithm = "MD5";
+	let renderId = 0;
+
+	const render = async () => {
+		const id = ++renderId;
+		const result = await digestResponse(input, algorithm);
+		if (id !== renderId) return;
+		for (const label of figure.querySelectorAll("[data-algo]"))
+			label.textContent = algorithm;
+		out("a1").textContent =
+			`${input.username}:${input.realm}:${input.password}`;
+		out("a2").textContent = `${input.method}:${input.uri}`;
+		out("nonce").textContent = input.nonce;
+		out("ha1").textContent = result.ha1;
+		out("ha2").textContent = result.ha2;
+		out("response").textContent = result.response;
+	};
+
+	for (const field of fields) {
+		field.addEventListener("input", () => {
+			const key = field.dataset.field as keyof DigestInput;
+			input[key] = field.value;
+			void render();
+		});
+	}
+	figure.querySelector("[data-new-nonce]")!.addEventListener("click", () => {
+		input.nonce = randomNonce();
+		const nonceField = fields.find((f) => f.dataset.field === "nonce");
+		if (nonceField) nonceField.value = input.nonce;
+		void render().then(() => {
+			const changed = out("response");
+			changed.classList.remove("flash");
+			void changed.offsetWidth;
+			changed.classList.add("flash");
+		});
+	});
+	for (const button of figure.querySelectorAll<HTMLElement>(
+		"[data-algorithm]",
+	)) {
+		button.addEventListener("click", () => {
+			algorithm = button.dataset.algorithm as DigestAlgorithm;
+			for (const other of figure.querySelectorAll("[data-algorithm]")) {
+				const on = other === button;
+				other.setAttribute("variant", on ? "primary" : "neutral");
+				other.setAttribute("aria-pressed", String(on));
+			}
+			void render();
+		});
+	}
+	// crypto.subtle exists only in secure contexts, and SHA-256 needs it.
+	if (crypto.subtle)
+		figure.querySelector<HTMLElement>("[data-algorithms]")!.hidden = false;
+	figure.querySelector<HTMLElement>("[data-inputs]")!.hidden = false;
+}
+</script>
+
+<style>
+.calculator {
+	margin: var(--sys-spacing-xl) 0;
+	padding: var(--sys-spacing-lg);
+	border: var(--sys-border-width-thin) solid var(--sys-color-border-default);
+	border-radius: var(--sys-radius-md);
+	background: var(--sys-color-bg-surface);
+}
+.inputs {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+	gap: var(--sys-spacing-md);
+	align-items: end;
+	margin-block-end: var(--sys-spacing-lg);
+}
+.algorithms {
+	display: flex;
+	gap: var(--sys-spacing-sm);
+	margin: 0 0 var(--sys-spacing-md);
+	padding: 0;
+	border: 0;
+}
+.algorithms[hidden],
+.inputs[hidden] {
+	display: none;
+}
+.steps {
+	margin: 0;
+	font-family: var(--sys-typography-code-fontFamily);
+	font-size: var(--sys-typography-caption-fontSize);
+	line-height: var(--sys-typography-code-lineHeight);
+}
+.steps > div {
+	padding-block: var(--sys-spacing-sm);
+	border-block-end: var(--sys-border-width-thin) dashed
+		var(--sys-color-border-subtle);
+}
+dt {
+	color: var(--sys-color-text-secondary);
+	overflow-wrap: anywhere;
+}
+dd {
+	margin: var(--sys-spacing-xs) 0 0;
+	color: var(--sys-color-text-primary);
+	overflow-wrap: anywhere;
+}
+.nonce {
+	color: var(--sys-color-text-link);
+}
+.result dd {
+	font-weight: 700;
+	font-size: var(--sys-typography-body-fontSize);
+}
+.flash {
+	animation: flash 0.8s ease-out;
+}
+@keyframes flash {
+	from {
+		background: var(--sys-color-bg-warning-default);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.flash {
+		animation: none;
+	}
+}
+</style>

@@ -1,0 +1,159 @@
+---
+import {
+	basicCredentials,
+	type DigestInput,
+	decodeBasicCredentials,
+	digestResponse,
+} from "./digest";
+import { stringsFor } from "./strings";
+import { basicHeader, digestHeader } from "./wire";
+
+const s = stringsFor(Astro.params.lang).eavesdrop;
+const base: DigestInput = {
+	username: "admin",
+	realm: "vms",
+	password: "admin1234",
+	method: "GET",
+	uri: "/api/cameras",
+	nonce: "a2f9c0d17e3b",
+	nc: "00000001",
+	cnonce: "5e81bb02",
+	qop: "auth",
+};
+const basic = basicCredentials(base.username, base.password);
+const { response } = await digestResponse(base, "MD5");
+---
+
+<figure
+	class="eavesdrop"
+	data-eavesdrop
+	data-base={JSON.stringify(base)}
+	aria-label={s.label}
+>
+	<div class="inputs" data-inputs hidden>
+		<gh-input
+			label={s.username}
+			value={base.username}
+			data-field="username"
+		></gh-input>
+		<gh-input
+			label={s.password}
+			value={base.password}
+			data-field="password"
+		></gh-input>
+	</div>
+	<div class="panels">
+		<section>
+			<h3>{s.basic}</h3>
+			<pre class="wire" data-out="basicWire" set:text={basicHeader(basic)} />
+			<p class="decoded">
+				{s.decoded} →
+				<mark data-out="decoded">{decodeBasicCredentials(basic)}</mark>
+			</p>
+			<p class="note">{s.basicNote}</p>
+		</section>
+		<section>
+			<h3>{s.digest}</h3>
+			<pre
+				class="wire"
+				data-out="digestWire"
+				set:text={digestHeader(base, response)}
+			/>
+			<p class="note">{s.digestNote}</p>
+		</section>
+	</div>
+</figure>
+
+<script>
+import {
+	basicCredentials,
+	type DigestInput,
+	decodeBasicCredentials,
+	digestResponse,
+} from "./digest";
+import { basicHeader, digestHeader } from "./wire";
+
+for (const figure of document.querySelectorAll<HTMLElement>(
+	"[data-eavesdrop]",
+)) {
+	const input: DigestInput = JSON.parse(figure.dataset.base ?? "{}");
+	const out = (name: string) =>
+		figure.querySelector<HTMLElement>(`[data-out="${name}"]`);
+	let renderId = 0;
+
+	const render = async () => {
+		const id = ++renderId;
+		const basic = basicCredentials(input.username, input.password);
+		const { response } = await digestResponse(input, "MD5");
+		if (id !== renderId) return;
+		const set = (name: string, text: string) => {
+			const element = out(name);
+			if (element) element.textContent = text;
+		};
+		set("basicWire", basicHeader(basic));
+		set("decoded", decodeBasicCredentials(basic));
+		set("digestWire", digestHeader(input, response));
+	};
+
+	for (const field of figure.querySelectorAll<HTMLElement & { value: string }>(
+		"[data-field]",
+	)) {
+		field.addEventListener("input", () => {
+			const key = field.dataset.field as "username" | "password";
+			input[key] = field.value;
+			void render();
+		});
+	}
+	const inputs = figure.querySelector<HTMLElement>("[data-inputs]");
+	if (inputs) inputs.hidden = false;
+}
+</script>
+
+<style>
+.eavesdrop {
+	margin: var(--sys-spacing-xl) 0;
+	padding: var(--sys-spacing-lg);
+	border: var(--sys-border-width-thin) solid var(--sys-color-border-default);
+	border-radius: var(--sys-radius-md);
+	background: var(--sys-color-bg-surface);
+}
+.inputs {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+	gap: var(--sys-spacing-md);
+	margin-block-end: var(--sys-spacing-lg);
+}
+.inputs[hidden] {
+	display: none;
+}
+.panels {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--sys-spacing-lg);
+}
+h3 {
+	margin: 0 0 var(--sys-spacing-xs);
+	font-size: var(--sys-typography-label-fontSize);
+}
+.wire {
+	margin: 0 0 var(--sys-spacing-xs);
+	font-size: var(--sys-typography-caption-fontSize);
+	overflow-x: auto;
+}
+.decoded {
+	margin: 0 0 var(--sys-spacing-xs);
+	font-family: var(--sys-typography-code-fontFamily);
+	font-size: var(--sys-typography-caption-fontSize);
+}
+mark {
+	padding-inline: var(--sys-spacing-xs);
+	background: var(--sys-color-bg-danger-default);
+	color: var(--sys-color-text-onDanger);
+	font-weight: 700;
+}
+.note {
+	margin: 0;
+	font-size: var(--sys-typography-caption-fontSize);
+	color: var(--sys-color-text-secondary);
+}
+</style>
