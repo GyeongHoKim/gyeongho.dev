@@ -1,0 +1,323 @@
+/*
+ * The printed résumé. Everything about how it looks is here; the words come
+ * from src/content/resume. Sizes are in pt and mm because the output is paper.
+ */
+
+:root:has(.resume) {
+	--page-margin-block: 11mm;
+	--page-margin-inline: 15mm;
+	--page-zoom: 1;
+}
+
+/* The English résumé is a denser setting of the same design, scaled to fit one page. */
+:root:lang(en):has(.resume) {
+	--page-margin-block: 8.95mm;
+	--page-margin-inline: 13.94mm;
+	--page-zoom: 0.9207;
+}
+
+@page {
+	size: A4;
+	margin: var(--page-margin-block) var(--page-margin-inline);
+}
+
+.resume {
+	--ink: #1f2328;
+	--muted: #57606a;
+	--accent: #1f3a68;
+	--contact: #3b424a;
+	--faint: #a8b0b9;
+	--rule: #d0d7de;
+	--bullet: #8a9099;
+
+	--size-body: 9pt;
+	--size-contacts: 8.3pt;
+	--size-meta: 8.6pt;
+	--leading: 1.45;
+	--leading-heading: 1.35;
+	--label-width: 33mm;
+
+	--gap-headline: 3.6pt;
+	--gap-contacts: 4.6pt;
+	--gap-header-rule: 9pt;
+	--gap-section: 10.5pt;
+	--gap-section-body: 3.4pt;
+	--gap-job: 7pt;
+	--gap-role: 1.5pt;
+	--gap-first-project: 3.75pt;
+	--gap-project: 4.5pt;
+	--gap-project-summary: 1.5pt;
+	--gap-project-body: 2pt;
+	--gap-item: 0.9pt;
+	--gap-row: 1.9pt;
+	--gap-paragraph: 3.1pt;
+
+	margin: 0;
+	zoom: var(--page-zoom);
+	font-family: "Noto Sans KR Variable", sans-serif;
+	font-size: var(--size-body);
+	line-height: var(--leading);
+	color: var(--ink);
+	print-color-adjust: exact;
+}
+
+.resume:lang(en) {
+	--size-body: 8.6pt;
+	--size-contacts: 8.2pt;
+	--leading: 1.37;
+
+	--gap-headline: 3.4pt;
+	--gap-contacts: 4.4pt;
+	--gap-header-rule: 6.4pt;
+	--gap-section: 6pt;
+	--gap-section-body: 2.25pt;
+	--gap-role: 0pt;
+	--gap-first-project: 3pt;
+	--gap-project: 3pt;
+	--gap-project-summary: 1.5pt;
+	--gap-project-body: 1.5pt;
+	--gap-item: 0.4pt;
+	--gap-row: 1.6pt;
+	--gap-paragraph: 1.9pt;
+}
+
+.resume :is(h1, h2, h3, h4, p, ul) {
+	margin: 0;
+	padding: 0;
+}
+
+.resume strong,
+.resume :is(h1, h2, h3, h4) {
+	font-weight: 700;
+}
+
+/* Header */
+
+.resume header {
+	padding-bottom: var(--gap-header-rule);
+	border-bottom: 1px solid var(--ink);
+}
+
+.resume h1 {
+	font-size: 20pt;
+	line-height: 1.1;
+	letter-spacing: -0.01em;
+}
+
+.resume .alt-name {
+	margin-left: 0.3pt;
+	font-size: 11pt;
+	letter-spacing: 0;
+	font-weight: 500;
+	color: var(--muted);
+}
+
+.resume .headline {
+	margin-top: var(--gap-headline);
+	font-size: 10.4pt;
+	font-weight: 500;
+	color: var(--accent);
+}
+
+.resume .contacts {
+	margin-top: var(--gap-contacts);
+	font-size: var(--size-contacts);
+	color: var(--contact);
+}
+
+.resume .separator {
+	color: var(--faint);
+}
+
+/*
+ * Body: the rendered markdown, with no wrappers around it. A heading styles
+ * what follows it. Inline code is never code here: it is the text set beside
+ * a heading, or at the right edge of a list item.
+ */
+
+.resume code {
+	font-family: inherit;
+	font-weight: 400;
+	color: var(--muted);
+}
+
+.resume h2 {
+	margin-top: var(--gap-section);
+	margin-bottom: var(--gap-section-body);
+	padding-bottom: 3pt;
+	border-bottom: 1px solid var(--rule);
+	font-size: 9pt;
+	line-height: var(--leading-heading);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--accent);
+	break-after: avoid;
+}
+
+.resume p + p {
+	margin-top: var(--gap-paragraph);
+}
+
+/* Company, with its period at the right edge, then the role. */
+
+.resume h3 {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12pt;
+	font-size: 10.2pt;
+	line-height: var(--leading-heading);
+	break-after: avoid;
+}
+
+.resume :not(h2) + h3 {
+	margin-top: var(--gap-job);
+}
+
+.resume h3 + p {
+	margin-top: var(--gap-role);
+	font-size: 8.8pt;
+	color: var(--muted);
+	break-after: avoid;
+}
+
+/* Project, with a note beside its title, then an optional summary. */
+
+.resume h4 {
+	margin-top: var(--gap-project);
+	font-size: 9.2pt;
+	line-height: var(--leading-heading);
+	break-after: avoid;
+}
+
+.resume h3 + p + h4 {
+	margin-top: var(--gap-first-project);
+}
+
+.resume h4 > code {
+	margin-left: 1.7pt;
+	font-size: 8.4pt;
+}
+
+.resume h4 + p {
+	margin-top: var(--gap-project-summary);
+	font-size: 8.7pt;
+	color: var(--muted);
+	break-after: avoid;
+}
+
+/* Lists */
+
+.resume ul {
+	list-style: none;
+}
+
+.resume li {
+	position: relative;
+	padding-left: 11.33pt;
+	break-inside: avoid;
+}
+
+.resume li::before {
+	content: "";
+	position: absolute;
+	top: calc(0.5lh - 1.35pt);
+	left: -0.75pt;
+	width: 3.75pt;
+	height: 3.75pt;
+	border-radius: 50%;
+	background: var(--bullet);
+}
+
+.resume li + li {
+	margin-top: var(--gap-item);
+}
+
+.resume h4 ~ ul {
+	margin-top: var(--gap-project-body);
+}
+
+/*
+ * A list item with a date. Everything but the date is unboxed, so the row has
+ * two flex items sharing the baseline of the first line.
+ */
+
+.resume li:has(> code) {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12pt;
+	padding-left: 0;
+}
+
+.resume li:has(> code)::before {
+	content: none;
+}
+
+.resume li:has(> code) + li {
+	margin-top: var(--gap-paragraph);
+}
+
+.resume li:has(> code) > :not(code) {
+	display: contents;
+}
+
+.resume :is(h3, li) > code {
+	flex: none;
+	font-size: var(--size-meta);
+	white-space: nowrap;
+}
+
+/*
+ * Label and value columns: right under a section heading, a list item that
+ * starts with bold text and has no date.
+ */
+
+.resume h2 + ul > li:has(> strong:first-child):not(:has(> code)) {
+	display: flex;
+	align-items: baseline;
+	padding-left: 0;
+}
+
+.resume h2 + ul > li:has(> strong:first-child):not(:has(> code))::before {
+	content: none;
+}
+
+.resume h2 + ul > li:has(> strong:first-child):not(:has(> code)) + li {
+	margin-top: var(--gap-row);
+}
+
+.resume
+	h2
+	+ ul
+	> li:has(> strong:first-child):not(:has(> code))
+	> strong:first-child {
+	flex: none;
+	width: var(--label-width);
+}
+
+.resume
+	h2
+	+ ul
+	> li:has(> strong:first-child):not(:has(> code))
+	> :not(strong:first-child) {
+	display: contents;
+}
+
+/* On screen, show the sheet so the dev server previews what will be printed. */
+
+@media screen {
+	:root:has(.resume) {
+		background: #e6e8eb;
+	}
+
+	.resume {
+		box-sizing: border-box;
+		width: calc(210mm / var(--page-zoom));
+		min-height: calc(297mm / var(--page-zoom));
+		margin: 24px auto;
+		padding: calc(var(--page-margin-block) / var(--page-zoom))
+			calc(var(--page-margin-inline) / var(--page-zoom));
+		background: #fff;
+	}
+}

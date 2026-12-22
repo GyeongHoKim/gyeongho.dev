@@ -15,7 +15,8 @@
 		"format": "biome check --write .",
 		"test": "vitest run",
 		"e2e": "playwright test",
-		"new:post": "node scripts/new-post.mjs"
+		"new:post": "node scripts/new-post.mjs",
+		"resume": "node scripts/build-resume.mjs"
 	},
 	"dependencies": {
 		"@astrojs/mdx": "8.2.0",

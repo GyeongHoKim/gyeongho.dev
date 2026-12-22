@@ -1,0 +1,36 @@
+---
+import { type CollectionEntry, render } from "astro:content";
+import "./resume.css";
+
+interface Props {
+	resume: CollectionEntry<"resume">;
+}
+
+const { resume } = Astro.props;
+const { name, altName, headline, contacts } = resume.data;
+const { Content } = await render(resume);
+---
+
+<article class="resume">
+	<header>
+		<h1>
+			{name}
+			{altName && (
+				<>
+					{" "}
+					<span class="alt-name">{altName}</span>
+				</>
+			)}
+		</h1>
+		<p class="headline">{headline}</p>
+		<p class="contacts">
+			{contacts.map((contact, index) => (
+				<>
+					{index > 0 && <span class="separator"> | </span>}
+					{contact}
+				</>
+			))}
+		</p>
+	</header>
+	<Content />
+</article>

@@ -1,0 +1,34 @@
+---
+import "@fontsource-variable/noto-sans-kr";
+import { getEntry } from "astro:content";
+import ResumeDocument from "../../../components/resume/ResumeDocument.astro";
+import { getLocaleStaticPaths, type Locale } from "../../../i18n";
+
+// Exists only on the dev server: `mise run resume` prints it to the PDFs in
+// public/resume, and the PDF is what the site serves.
+export function getStaticPaths() {
+	return import.meta.env.DEV ? getLocaleStaticPaths() : [];
+}
+
+const locale = Astro.params.lang as Locale;
+const resume = await getEntry("resume", locale);
+if (!resume) throw new Error(`resume → ${locale}: no ${locale}.md.`);
+---
+
+<!doctype html>
+<html lang={locale}>
+	<head>
+		<meta charset="utf-8">
+		<meta name="robots" content="noindex">
+		<title>{resume.data.title}</title>
+	</head>
+	<body>
+		<ResumeDocument resume={resume} />
+	</body>
+</html>
+
+<style is:global>
+body {
+	margin: 0;
+}
+</style>

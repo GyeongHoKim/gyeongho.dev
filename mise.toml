@@ -26,6 +26,11 @@ description = "Start the dev server"
 depends = ["install"]
 run = "pnpm dev"
 
+[tasks.resume]
+description = "Print src/content/resume to the PDFs in public/resume"
+depends = ["install"]
+run = "pnpm resume"
+
 [tasks.build]
 description = "Build the site into dist/"
 depends = ["install"]
